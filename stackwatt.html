@@ -1,0 +1,1428 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>StackWatt — From Waste to Watts That Matter</title>
+  <meta name="description" content="StackWatt provides modular second-life EV battery power bricks for emergency response, disaster relief, and remote operations across Southeast Asia."/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Mono:ital,wght@0,300;0,400;1,300&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;1,6..72,300;1,6..72,400&display=swap" rel="stylesheet"/>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <style>
+    :root{
+      --ink:#0f0e0c;--g9:#141310;--g8:#1c1a17;--g7:#272420;--g6:#383430;
+      --g5:#524e49;--g4:#7a746d;--g3:#a89f95;--g2:#cec8bf;--g1:#e8e2d9;
+      --white:#f4f0e8;
+      --amber:#c8a96e;--amber-d:#2a1f0a;
+      --D:'Newsreader',Georgia,serif;
+      --B:'Syne',sans-serif;
+      --M:'DM Mono',monospace;
+    }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    html{overflow-x:hidden;scroll-behavior:smooth}
+    body{font-family:var(--B);background:var(--ink);color:var(--g3);overflow-x:hidden;cursor:none;-webkit-font-smoothing:antialiased}
+    @media(hover:none){body{cursor:auto}}
+    ::-webkit-scrollbar{width:1px}::-webkit-scrollbar-track{background:var(--ink)}::-webkit-scrollbar-thumb{background:var(--g6)}
+    a{text-decoration:none;color:inherit}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}.hl>span,.wi,.fu,.htag,.hsi,.hscr{transform:none!important;opacity:1!important;clip-path:none!important}}
+
+    /* ═══ CURSOR ═══ */
+    #cd{position:fixed;z-index:9999;pointer-events:none;width:5px;height:5px;background:var(--white);border-radius:50%;transform:translate(-50%,-50%);mix-blend-mode:difference;transition:width .2s,height .2s}
+    #cr{position:fixed;z-index:9998;pointer-events:none;width:28px;height:28px;border:1px solid rgba(244,240,232,.16);border-radius:50%;transform:translate(-50%,-50%);transition:width .3s,height .3s,border-color .3s}
+    body.hov #cd{width:11px;height:11px}body.hov #cr{width:44px;height:44px;border-color:rgba(244,240,232,.06)}
+    @media(hover:none){#cd,#cr{display:none}}
+
+    /* ═══ SCROLL PROGRESS ═══ */
+    #spb{position:fixed;top:0;left:0;z-index:9001;height:1px;background:var(--amber);width:0%;pointer-events:none;opacity:.8}
+
+    /* ═══ LOADER ═══ */
+    #loader{position:fixed;inset:0;z-index:9000;background:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.6rem;transition:transform .9s cubic-bezier(.7,0,.3,1),opacity .9s ease;will-change:transform,opacity}
+    #loader.exit{transform:translateY(-100%);opacity:0;pointer-events:none}
+    #ld-logo{font-family:var(--D);font-size:1.2rem;font-weight:300;color:var(--g5);letter-spacing:.04em}
+    #ld-logo em{font-style:italic;color:var(--amber);font-weight:400}
+    #ld-track{width:120px;height:1px;background:var(--g7);overflow:hidden;position:relative}
+    #ld-bar{position:absolute;top:0;left:0;height:100%;background:var(--amber);width:0%;transition:width .04s linear}
+    #ld-n{font-family:var(--M);font-size:.7rem;letter-spacing:4px;color:var(--g5);min-width:3ch;text-align:center}
+
+    /* ═══ FIXED UI ═══ */
+    .fui{position:fixed;z-index:800;opacity:0;transition:opacity .5s}.fui.on{opacity:1}
+    #ui-s{bottom:2rem;right:2rem;width:40px;height:40px;border:1px solid var(--g6);border-radius:50%;background:rgba(20,19,16,.92);backdrop-filter:blur(12px);display:flex;align-items:center;justify-content:center;cursor:none;transition:border-color .2s}
+    #ui-s:hover{border-color:var(--g3)}
+    .bars{display:flex;align-items:center;gap:2px}
+    .bar{width:2px;height:7px;background:var(--g5);border-radius:2px;transition:background .25s}
+    #ui-s.active .bar{background:var(--amber)}
+    #ui-s.active .bar:nth-child(1){animation:b1 .9s 0s ease infinite}
+    #ui-s.active .bar:nth-child(2){animation:b2 .9s .18s ease infinite}
+    #ui-s.active .bar:nth-child(3){animation:b3 .9s .36s ease infinite}
+    #ui-s.active .bar:nth-child(4){animation:b1 .9s .09s ease infinite}
+    @keyframes b1{0%,100%{height:3px}50%{height:13px}}@keyframes b2{0%,100%{height:8px}50%{height:4px}}@keyframes b3{0%,100%{height:5px}50%{height:11px}}
+
+    /* ═══ NAV ═══ */
+    #nav{position:fixed;top:0;left:0;right:0;z-index:700;height:58px;display:flex;align-items:center;justify-content:space-between;padding:0 5%;transition:background .4s,backdrop-filter .4s}
+    #nav.scrolled{background:rgba(15,14,12,.92);backdrop-filter:blur(16px);border-bottom:1px solid var(--g8)}
+    .nav-logo{font-family:var(--D);font-size:1rem;font-style:italic;font-weight:400;color:var(--white);opacity:0;letter-spacing:.01em;cursor:none}
+    #nav ul{list-style:none;display:flex;align-items:center;gap:2rem}
+    #nav a{font-family:var(--M);font-size:.44rem;letter-spacing:2.5px;text-transform:uppercase;color:var(--white);opacity:0;transition:opacity .2s}
+    #nav a:hover{opacity:.55!important}#nav a.nav-active{opacity:1!important}
+    .n-cta{border:1px solid rgba(244,240,232,.18)!important;padding:.3rem .9rem;border-radius:2px;transition:border-color .25s!important}
+    .n-cta:hover{border-color:rgba(200,169,110,.6)!important}
+    #nav-toggle{display:none;flex-direction:column;gap:5px;cursor:none;background:none;border:none;padding:4px;opacity:0}
+    #nav-toggle span{display:block;width:22px;height:1px;background:var(--white);transition:transform .35s,opacity .25s}
+    #nav-toggle.open span:nth-child(1){transform:translateY(6px) rotate(45deg)}
+    #nav-toggle.open span:nth-child(2){opacity:0}
+    #nav-toggle.open span:nth-child(3){transform:translateY(-6px) rotate(-45deg)}
+    @media(max-width:768px){#nav ul{display:none}#nav-toggle{display:flex}}
+
+    /* ═══ MOBILE DRAWER ═══ */
+    #mob-nav{display:flex;position:fixed;inset:0;z-index:690;background:rgba(15,14,12,.97);backdrop-filter:blur(20px);flex-direction:column;align-items:center;justify-content:center;gap:2.5rem;opacity:0;transform:translateY(-8px);transition:opacity .35s,transform .35s;pointer-events:none}
+    #mob-nav.open{opacity:1;transform:translateY(0);pointer-events:all}
+    #mob-nav a{font-family:var(--D);font-size:2.2rem;font-weight:300;color:var(--g4);letter-spacing:-.01em;transition:color .2s}
+    #mob-nav a:hover{color:var(--white)}
+    #mob-nav .mob-cta{font-family:var(--M)!important;font-size:.5rem!important;letter-spacing:3px;text-transform:uppercase;border:1px solid var(--g6);padding:.7rem 1.6rem;color:var(--g3)!important}
+
+    /* ═══ HERO ═══ */
+    #hero{position:relative;height:100vh;min-height:600px;display:flex;flex-direction:column;justify-content:flex-end;padding:0 5% 4.5rem;overflow:hidden;background:var(--ink)}
+    #hbg{position:absolute;inset:0;z-index:0;background-color:var(--g8);background-image:url('https://images.pexels.com/photos/1036936/pexels-photo-1036936.jpeg?auto=compress&cs=tinysrgb&w=1920');background-size:cover;background-position:center 50%;will-change:transform}
+    #hov{position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(160deg,rgba(15,14,12,.85) 0%,rgba(15,14,12,.28) 45%,rgba(15,14,12,.82) 80%,rgba(15,14,12,.99) 100%)}
+    #hc{position:absolute;inset:0;z-index:2;width:100%;height:100%;pointer-events:none;opacity:.4}
+    #hero::after{content:'';position:absolute;inset:0;z-index:3;pointer-events:none;opacity:.035;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+    .hbody{position:relative;z-index:4}
+    .hey{display:flex;align-items:center;gap:.8rem;margin-bottom:1.4rem}
+    .hey-l{width:16px;height:1px;background:var(--amber);flex-shrink:0}
+    .hey-t{font-family:var(--M);font-size:.46rem;letter-spacing:3.5px;text-transform:uppercase;color:var(--amber);clip-path:inset(0 100% 0 0)}
+    .ht{font-family:var(--D);font-weight:300;font-size:clamp(2.8rem,7.5vw,9.5rem);line-height:.92;letter-spacing:-.03em;color:var(--white)}
+    .hl{display:block;overflow:hidden}.hl>span{display:block;transform:translateY(108%)}
+    .hi{font-style:italic;font-weight:300;color:rgba(200,169,110,.55)}
+    .hf{display:flex;align-items:flex-end;justify-content:space-between;margin-top:1.8rem;padding-top:1.5rem;border-top:1px solid rgba(244,240,232,.06)}
+    .htag{font-family:var(--D);font-style:italic;font-weight:300;font-size:clamp(.85rem,1.3vw,1.1rem);color:var(--g4);line-height:1.75;opacity:0;transform:translateY(10px)}
+    .hst{display:flex;gap:1.8rem}
+    .hsi{display:flex;flex-direction:column;gap:.2rem;opacity:0;transform:translateY(8px)}
+    .hsk{font-family:var(--M);font-size:.4rem;letter-spacing:2.5px;text-transform:uppercase;color:var(--g5)}
+    .hsv{font-family:var(--M);font-size:.62rem;letter-spacing:1.5px;color:var(--amber)}
+    @media(max-width:600px){.hf{flex-direction:column;gap:1.2rem;align-items:flex-start}.hst{display:none}}
+    .hscr{position:absolute;bottom:1.2rem;left:50%;transform:translateX(-50%);z-index:4;display:flex;flex-direction:column;align-items:center;gap:.45rem;opacity:0}
+    .hscr-l{width:1px;height:32px;background:linear-gradient(to bottom,var(--amber),transparent);animation:scr 2.2s ease infinite}
+    .hscr-t{font-family:var(--M);font-size:.36rem;letter-spacing:4px;text-transform:uppercase;color:var(--g6)}
+    @keyframes scr{0%,100%{transform:scaleY(1);opacity:.3}50%{transform:scaleY(1.7);opacity:.9}}
+
+    /* ═══ MARQUEE ═══ */
+    .mw{overflow:hidden;border-top:1px solid var(--g8);border-bottom:1px solid var(--g8);padding:.75rem 0;background:var(--g9)}
+    .mi{display:flex;width:max-content;animation:mq 32s linear infinite}.mi:hover{animation-play-state:paused}
+    .mc{display:flex;align-items:center;gap:1.6rem;padding:0 2rem;white-space:nowrap;font-family:var(--D);font-style:italic;font-weight:300;font-size:.78rem;color:var(--g6);letter-spacing:.5px}
+    .md{width:3px;height:3px;border-radius:50%;background:var(--amber);opacity:.4;flex-shrink:0}
+    @keyframes mq{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+    /* ═══ SHARED SECTION STYLES ═══ */
+    .sec{padding:9rem 5%;border-top:1px solid var(--g8)}
+    #about{background:var(--g9)}#stats{background:var(--ink)}
+    #products{background:var(--g9)}#how{background:var(--ink)}
+    #network{background:var(--g9)}#team{background:var(--ink)}
+    #contact{background:var(--g9)}
+    .se{display:flex;align-items:center;gap:.6rem;margin-bottom:.8rem}
+    .se-d{width:8px;height:1px;background:var(--amber);opacity:.5}
+    .se-t{font-family:var(--M);font-size:.52rem;font-weight:400;letter-spacing:3px;text-transform:uppercase;color:var(--amber);opacity:.7}
+    .st{font-family:var(--D);font-weight:300;font-size:clamp(2.4rem,4.8vw,5.5rem);line-height:.94;letter-spacing:-.03em;color:var(--white)}
+    .st .it{font-style:italic;font-weight:300;color:var(--g5)}
+    .ww{display:inline-block;overflow:hidden;vertical-align:bottom;margin-right:.15em}
+    .wi{display:inline-block;transform:translateY(100%);will-change:transform}
+    .sr{width:100%;height:1px;background:var(--g8);margin:3rem 0}
+    .fu{opacity:0;transform:translateY(20px);will-change:opacity,transform}
+
+    /* ═══ ABOUT ═══ */
+    .ag{display:grid;grid-template-columns:1fr 1fr;gap:6rem;align-items:start}
+    @media(max-width:768px){.ag{grid-template-columns:1fr;gap:2.5rem}}
+    .ap{font-family:var(--B);font-size:.9rem;font-weight:400;color:var(--g4);line-height:2;margin-bottom:1.1rem}
+    .ap strong{color:var(--g1);font-weight:600}
+    .pull{font-family:var(--D);font-style:italic;font-weight:300;font-size:clamp(1.5rem,2.8vw,2.4rem);color:var(--g5);line-height:1.3;border-left:1px solid var(--amber);border-left-color:rgba(200,169,110,.3);padding-left:1.5rem;margin-bottom:2rem}
+    .pills{display:flex;flex-direction:column}
+    .pill{display:grid;grid-template-columns:24px 1fr;gap:1.3rem;padding:1.6rem 0;border-bottom:1px solid var(--g8);align-items:start;position:relative;overflow:hidden;cursor:none}
+    .pill:first-child{border-top:1px solid var(--g8)}
+    .pill::before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(200,169,110,.04),transparent);transform:translateX(-100%);transition:transform .6s cubic-bezier(.16,1,.3,1)}
+    .pill:hover::before{transform:translateX(0)}.pill:hover .pn{color:var(--amber)}.pill:hover .pb{color:var(--g3)}
+    .pn{font-family:var(--M);font-size:.5rem;color:var(--g6);letter-spacing:1px;padding-top:3px;transition:color .3s}
+    .pill-h{font-family:var(--B);font-size:.8rem;font-weight:600;color:var(--g1);margin-bottom:.3rem;letter-spacing:-.01em}
+    .pb{font-family:var(--B);font-size:.75rem;color:var(--g5);line-height:1.85;font-weight:400;transition:color .3s}
+
+    /* ═══ STATS ═══ */
+    .stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--g8)}
+    @media(max-width:768px){.stats-grid{grid-template-columns:1fr 1fr}}
+    @media(max-width:480px){.stats-grid{grid-template-columns:1fr}}
+    .stat{padding:3.5rem 2.4rem;background:var(--ink);position:relative;overflow:hidden;transition:background .4s}
+    .stat:hover{background:var(--g9)}
+    .stat::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:var(--amber);transform:scaleX(0);transform-origin:left;transition:transform .6s cubic-bezier(.16,1,.3,1)}
+    .stat:hover::before{transform:scaleX(1)}
+    .stat-num{font-family:var(--D);font-style:italic;font-weight:300;font-size:clamp(2.8rem,5vw,5.5rem);color:var(--white);line-height:1;margin-bottom:.6rem;display:block;transition:transform .4s cubic-bezier(.16,1,.3,1)}
+    .stat:hover .stat-num{transform:translateX(4px)}
+    .stat-label{font-family:var(--M);font-size:.42rem;letter-spacing:2.5px;text-transform:uppercase;color:var(--amber);opacity:.7}
+    .stat-sub{font-family:var(--B);font-size:.72rem;color:var(--g6);font-weight:400;margin-top:.3rem;line-height:1.7}
+
+    /* ═══ PRODUCTS ═══ */
+    .sg{display:grid;grid-template-columns:1fr 1fr 1fr;grid-template-rows:auto auto;gap:1px;background:var(--g8)}
+    @media(max-width:768px){.sg{grid-template-columns:1fr;grid-template-rows:auto}}
+    .sv{padding:3rem 2.4rem;background:var(--g9);position:relative;overflow:hidden;cursor:none;transition:background .45s}
+    .sv:first-child{grid-row:1/3;padding-top:4rem}
+    @media(max-width:768px){.sv:first-child{grid-row:auto}}
+    .sv::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:var(--amber);transform:scaleX(0);transform-origin:left;transition:transform .55s cubic-bezier(.16,1,.3,1)}
+    .sv::after{content:'';position:absolute;top:-80%;left:-80%;width:60%;height:260%;background:linear-gradient(110deg,transparent 35%,rgba(200,169,110,.018) 50%,transparent 65%);transform:translateX(-100%);transition:transform .8s cubic-bezier(.16,1,.3,1)}
+    .sv:hover{background:var(--g8)}.sv:hover::before{transform:scaleX(1)}.sv:hover::after{transform:translateX(450%)}
+    .svn{display:block;font-family:var(--D);font-weight:300;font-size:5rem;color:var(--g7);line-height:1;margin-bottom:1.8rem;transition:color .4s,transform .4s cubic-bezier(.16,1,.3,1)}
+    .sv:hover .svn{color:var(--g6);transform:translateX(5px)}
+    .svh{font-family:var(--B);font-size:.84rem;font-weight:700;color:var(--g1);margin-bottom:.75rem;letter-spacing:-.01em;transition:color .3s}.sv:hover .svh{color:var(--white)}
+    .svp{font-family:var(--B);font-size:.74rem;color:var(--g5);line-height:1.9;font-weight:400}
+    .svb{display:inline-block;margin-top:1.4rem;font-family:var(--M);font-size:.42rem;letter-spacing:2.5px;text-transform:uppercase;color:var(--amber);opacity:.7;border:1px solid rgba(200,169,110,.2);padding:.2rem .6rem;border-radius:1px;transition:color .3s,border-color .3s,opacity .3s}
+    .sv:hover .svb{color:var(--amber);border-color:rgba(200,169,110,.4);opacity:1}
+
+    /* ═══ HOW IT WORKS ═══ */
+    #how .how-intro{font-family:var(--B);font-size:.92rem;font-weight:400;color:var(--g4);line-height:2;max-width:560px;margin-bottom:3.5rem}
+    .how-steps{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--g8)}
+    @media(max-width:640px){.how-steps{grid-template-columns:1fr}}
+    .hstep{padding:2.8rem 2.4rem;background:var(--ink);position:relative;overflow:hidden;transition:background .4s}
+    .hstep:hover{background:var(--g9)}
+    .hstep-num{font-family:var(--D);font-style:italic;font-weight:300;font-size:3.5rem;color:var(--g7);line-height:1;margin-bottom:1rem;display:block;transition:color .35s,transform .4s cubic-bezier(.16,1,.3,1)}
+    .hstep:hover .hstep-num{color:var(--amber);transform:translateX(4px)}
+    .hstep-h{font-family:var(--B);font-size:.82rem;font-weight:700;color:var(--g1);margin-bottom:.55rem;letter-spacing:-.01em}
+    .hstep-p{font-family:var(--B);font-size:.74rem;color:var(--g5);line-height:1.9;font-weight:400}
+    .hstep-tip{display:flex;align-items:flex-start;gap:.6rem;margin-top:1rem;padding:.7rem .9rem;background:rgba(200,169,110,.04);border-left:2px solid rgba(200,169,110,.2)}
+    .hstep-tip span{font-family:var(--M);font-size:.4rem;letter-spacing:1.5px;text-transform:uppercase;color:var(--amber);opacity:.7;padding-top:2px;flex-shrink:0}
+    .hstep-tip p{font-family:var(--B);font-size:.68rem;color:var(--g5);font-weight:400;line-height:1.7}
+    .how-specs{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--g8);margin-top:1px}
+    @media(max-width:640px){.how-specs{grid-template-columns:1fr}}
+    .hspec-col{padding:2rem 2.4rem;background:var(--ink)}
+    .hspec-head{display:flex;align-items:center;gap:.6rem;margin-bottom:1.2rem}
+    .hspec-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+    .hspec-dot.a{background:var(--amber)}
+    .hspec-dot.b{background:var(--g5)}
+    .hspec-head-t{font-family:var(--B);font-size:.52rem;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--g4)}
+    .hspec-list{list-style:none;display:flex;flex-direction:column;gap:.55rem}
+    .hspec-list li{font-family:var(--B);font-size:.74rem;color:var(--g5);font-weight:400;display:flex;align-items:center;gap:.5rem}
+    .hspec-list li::before{content:'';width:4px;height:4px;border-radius:50%;flex-shrink:0}
+    .hspec-col.a .hspec-list li::before{background:rgba(200,169,110,.5)}
+    .hspec-col.b .hspec-list li::before{background:rgba(122,116,109,.4)}
+
+    /* ═══ NETWORK ═══ */
+    .net-wrap{display:grid;grid-template-columns:1fr 1.6fr;gap:3rem;align-items:start}
+    @media(max-width:768px){.net-wrap{grid-template-columns:1fr}}
+    .net-intro{font-family:var(--B);font-size:.88rem;font-weight:400;color:var(--g4);line-height:1.95;margin-bottom:2rem}
+    .net-list{display:flex;flex-direction:column;gap:1px;background:var(--g8)}
+    .net-item{padding:1.4rem 1.6rem;background:var(--g9);display:grid;grid-template-columns:1fr auto;gap:1rem;align-items:center;cursor:none;transition:background .3s;position:relative;overflow:hidden}
+    .net-item::before{content:'';position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--amber);transform:scaleY(0);transform-origin:top;transition:transform .4s cubic-bezier(.16,1,.3,1)}
+    .net-item:hover{background:var(--g8)}.net-item:hover::before{transform:scaleY(1)}
+    .net-item:hover .net-name{color:var(--white)}
+    .net-name{font-family:var(--B);font-size:.8rem;font-weight:600;color:var(--g1);margin-bottom:.25rem;letter-spacing:-.01em}
+    .net-addr{font-family:var(--B);font-size:.7rem;color:var(--g5);font-weight:400}
+    .net-meta{display:flex;flex-direction:column;align-items:flex-end;gap:.3rem;flex-shrink:0}
+    .net-type{font-family:var(--M);font-size:.42rem;letter-spacing:1.5px;color:var(--g5)}
+    .net-badge{font-family:var(--M);font-size:.38rem;letter-spacing:1px;text-transform:uppercase;padding:.15rem .45rem;border-radius:1px}
+    .net-badge.hub{color:var(--amber);border:1px solid rgba(200,169,110,.25)}
+    .net-badge.out{color:var(--g4);border:1px solid var(--g7)}
+    .net-map-wrap{position:relative;border:1px solid var(--g8)}
+    .net-map{width:100%;height:420px;background:var(--g8);display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;overflow:hidden}
+    @media(max-width:768px){.net-map{height:280px}}
+    .net-map canvas{position:absolute;inset:0;width:100%;height:100%}
+    .net-map-pins{position:absolute;inset:0;pointer-events:none}
+    .map-pin{position:absolute;transform:translate(-50%,-100%);cursor:none;pointer-events:all;transition:transform .2s cubic-bezier(.16,1,.3,1)}
+    .map-pin:hover{transform:translate(-50%,-100%) scale(1.2)}
+    .map-pin svg{display:block;filter:drop-shadow(0 2px 6px rgba(0,0,0,.6))}
+    .map-pin-label{position:absolute;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%);background:var(--g7);border:1px solid var(--g6);padding:.3rem .6rem;font-family:var(--B);font-size:.6rem;color:var(--g1);white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .2s;font-weight:400}
+    .map-pin:hover .map-pin-label{opacity:1}
+    .map-overlay{position:absolute;bottom:0;left:0;right:0;padding:.8rem 1.2rem;background:rgba(15,14,12,.85);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--g8)}
+    .map-note{font-family:var(--M);font-size:.4rem;letter-spacing:1.5px;color:var(--g6)}
+    .map-ext{font-family:var(--M);font-size:.4rem;letter-spacing:1.5px;color:var(--amber);text-transform:uppercase;letter-spacing:2px;transition:opacity .2s}
+    .map-ext:hover{opacity:.7}
+
+    /* ═══ TEAM ═══ */
+    .team-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1px;background:var(--g8)}
+    @media(max-width:768px){.team-grid{grid-template-columns:1fr 1fr}}
+    @media(max-width:480px){.team-grid{grid-template-columns:1fr}}
+    .team-card{padding:2rem 1.8rem;background:var(--ink);position:relative;cursor:none;transition:background .35s}
+    .team-card:hover{background:var(--g9)}
+    .team-avatar{width:36px;height:36px;border-radius:50%;background:var(--g7);margin-bottom:.9rem;display:flex;align-items:center;justify-content:center;font-family:var(--B);font-size:.65rem;font-weight:700;color:var(--amber);border:1px solid rgba(200,169,110,.2)}
+    .team-name{font-family:var(--B);font-size:.8rem;font-weight:700;color:var(--g2);margin-bottom:.18rem;letter-spacing:-.01em}
+    .team-role{font-family:var(--M);font-size:.38rem;letter-spacing:1.5px;color:var(--amber);opacity:.8;text-transform:uppercase;margin-bottom:.75rem}
+    .team-desc{font-family:var(--B);font-size:.74rem;color:var(--g4);font-weight:400;line-height:1.85}
+    .team-share{padding:2.8rem 2.4rem;background:var(--g9);border-top:1px solid var(--g7);display:flex;align-items:center;justify-content:space-between;gap:2rem;flex-wrap:wrap}
+    .team-share-t{font-family:var(--D);font-style:italic;font-weight:300;font-size:clamp(1.1rem,2vw,1.6rem);color:var(--g3);letter-spacing:-.02em}
+    .team-share-t em{color:var(--white);font-style:italic}
+    .team-actions{display:flex;gap:.8rem;flex-wrap:wrap}
+    .ta-btn{font-family:var(--M);font-size:.42rem;letter-spacing:2px;text-transform:uppercase;padding:.55rem 1.1rem;border:1px solid var(--g6);color:var(--g4);cursor:none;transition:color .2s,border-color .2s,background .2s}
+    .ta-btn:hover{color:var(--white);border-color:var(--g3)}
+    .ta-btn.primary{background:var(--amber);border-color:var(--amber);color:var(--ink)}
+    .ta-btn.primary:hover{background:#b5944e;border-color:#b5944e}
+
+    /* ═══ CONTACT ═══ */
+    .cg{display:grid;grid-template-columns:1fr 1.6fr;gap:6rem;align-items:start}
+    @media(max-width:768px){.cg{grid-template-columns:1fr;gap:2.5rem}}
+    .ci{font-family:var(--B);font-size:.88rem;font-weight:400;color:var(--g5);line-height:1.95;margin-bottom:2.4rem}
+    .crs{display:flex;flex-direction:column}
+    .cr{display:grid;grid-template-columns:70px 1fr;gap:1rem;padding:.9rem 0;border-bottom:1px solid var(--g8);align-items:baseline;cursor:none;transition:padding-left .35s cubic-bezier(.16,1,.3,1)}
+    .cr:first-child{border-top:1px solid var(--g8)}.cr:hover{padding-left:.6rem}.cr:hover .ck{color:var(--amber)}
+    .ck{font-family:var(--M);font-size:.42rem;letter-spacing:2px;text-transform:uppercase;color:var(--g6);transition:color .2s}
+    .cv{font-family:var(--B);font-size:.78rem;color:var(--g2);font-weight:400}.cv a{color:inherit;transition:color .2s}.cv a:hover{color:var(--white)}
+    form{display:flex;flex-direction:column}
+    .fr{display:grid;grid-template-columns:1fr 1fr}
+    @media(max-width:600px){.fr{grid-template-columns:1fr}}
+    input,textarea,select{display:block;width:100%;font-family:var(--B);font-size:.78rem;font-weight:400;color:var(--g1);background:var(--g8);border:none;border-bottom:1px solid var(--g7);border-right:1px solid var(--g7);border-left:2px solid transparent;padding:1rem 1.1rem;outline:none;-webkit-appearance:none;appearance:none;transition:border-left-color .2s,background .2s;cursor:none}
+    .fr input:last-child,textarea,form>input,form>select{border-right:none}
+    input::placeholder,textarea::placeholder{color:var(--g6)}
+    input:focus,textarea:focus,select:focus{border-left-color:var(--amber);background:var(--g7)}
+    textarea{resize:none;height:130px}select{color:var(--g6)}select.sv2{color:var(--g1)}select option{background:var(--g8)}
+    input.err,textarea.err{border-left-color:#f87171;animation:shake .35s ease}
+    @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+    .err-msg{font-family:var(--M);font-size:.4rem;letter-spacing:1.5px;color:#f87171;padding:.3rem 1.1rem .1rem;display:none!important}.err-msg.show{display:block!important}
+    .fb{width:100%;position:relative;overflow:hidden;background:var(--amber);color:var(--ink);font-family:var(--M);font-size:.56rem;letter-spacing:3.5px;text-transform:uppercase;padding:1.15rem;border:none;cursor:none;margin-top:.5rem}
+    .fb::after{content:'';position:absolute;inset:0;background:#b5944e;transform:translateY(102%);transition:transform .42s cubic-bezier(.16,1,.3,1)}.fb:hover::after{transform:translateY(0)}
+    .fb span{position:relative;z-index:1}
+    .fok{display:none;border:1px solid var(--g7);padding:2.6rem 2rem;text-align:center;margin-top:1px}
+    .fok-t{font-family:var(--D);font-size:1.3rem;font-weight:300;font-style:italic;color:var(--white);margin-bottom:.4rem}
+    .fok-s{font-family:var(--B);font-size:.68rem;color:var(--g5);font-weight:400}
+
+    /* ═══ FOOTER ═══ */
+    #ft{background:var(--g9);border-top:1px solid var(--g8);padding:3.5rem 5%;display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:3rem;align-items:start}
+    @media(max-width:768px){#ft{grid-template-columns:1fr;gap:2rem}}
+    .ft-brand .fl{font-family:var(--D);font-style:italic;font-weight:300;font-size:.95rem;color:var(--g4);display:block;margin-bottom:.55rem;line-height:1.5}
+    .ft-brand p{font-family:var(--B);font-size:.72rem;color:var(--g6);font-weight:400;line-height:1.9}
+    .ft-cta{display:inline-block;margin-top:1rem;font-family:var(--M);font-size:.44rem;letter-spacing:2px;text-transform:uppercase;padding:.5rem 1rem;border:1px solid rgba(200,169,110,.25);color:var(--amber);opacity:.8;transition:color .2s,border-color .2s,opacity .2s;cursor:none}
+    .ft-cta:hover{opacity:1;border-color:var(--amber)}
+    .ft-links{display:flex;flex-direction:column;gap:.6rem}
+    .ft-label{font-family:var(--M);font-size:.38rem;letter-spacing:2.5px;text-transform:uppercase;color:var(--g7);margin-bottom:.4rem;display:block}
+    .ft-links a{font-family:var(--M);font-size:.42rem;letter-spacing:2px;text-transform:uppercase;color:var(--g6);transition:color .2s;cursor:none}.ft-links a:hover{color:var(--g3)}
+    .ft-copy{text-align:right}@media(max-width:768px){.ft-copy{text-align:left}}
+    .ft-copy p{font-family:var(--M);font-size:.42rem;letter-spacing:1.5px;text-transform:uppercase;color:var(--g7);line-height:2.1}
+    /* ═══ LANG TOGGLE ═══ */
+    #ui-l{bottom:2rem;left:2rem;display:flex;align-items:center;border:1px solid var(--g6);border-radius:1px;background:rgba(20,19,16,.92);backdrop-filter:blur(12px);overflow:hidden}
+    .lo{padding:.5rem .8rem;font-family:var(--M);font-size:.44rem;letter-spacing:2px;text-transform:uppercase;color:var(--g5);cursor:none;transition:color .18s,background .18s;user-select:none}
+    .lo.a{color:var(--white);background:var(--g7)}.lo-d{width:1px;background:var(--g6);align-self:stretch}
+    /* Bilingual visibility */
+    [data-en],[data-id]{display:none}
+    html[data-lang="en"] [data-en]{display:revert}
+    html[data-lang="id"] [data-id]{display:revert}
+    span[data-en],span[data-id]{display:none}
+    html[data-lang="en"] span[data-en]{display:inline}
+    html[data-lang="id"] span[data-id]{display:inline}
+  </style>
+</head>
+<body>
+<div id="spb"></div>
+<div id="cd"></div><div id="cr"></div>
+<div id="loader">
+  <div id="ld-logo"><em>Stack</em>Watt</div>
+  <div id="ld-track"><div id="ld-bar"></div></div>
+  <div id="ld-n">000</div>
+</div>
+<div id="ui-s" class="fui" title="Toggle sound"><div class="bars"><div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div></div></div>
+<div id="ui-l" class="fui"><span class="lo a" data-l="en">EN</span><div class="lo-d"></div><span class="lo" data-l="id">ID</span></div>
+
+<div id="mob-nav">
+  <a href="#about"    onclick="closeMobNav()"><span data-en>About</span><span data-id>Tentang</span></a>
+  <a href="#products" onclick="closeMobNav()"><span data-en>Products</span><span data-id>Produk</span></a>
+  <a href="#how"      onclick="closeMobNav()"><span data-en>How It Works</span><span data-id>Cara Kerja</span></a>
+  <a href="#network"  onclick="closeMobNav()"><span data-en>Network</span><span data-id>Jaringan</span></a>
+  <a href="#contact"  onclick="closeMobNav()" class="mob-cta"><span data-en>Contact</span><span data-id>Kontak</span></a>
+</div>
+
+<nav id="nav">
+  <a href="#hero" class="nav-logo"><em>StackWatt</em></a>
+  <ul>
+    <li><a href="#about"    data-section="about"><span data-en>About</span><span data-id>Tentang</span></a></li>
+    <li><a href="#products" data-section="products"><span data-en>Products</span><span data-id>Produk</span></a></li>
+    <li><a href="#how"      data-section="how"><span data-en>How It Works</span><span data-id>Cara Kerja</span></a></li>
+    <li><a href="#network"  data-section="network"><span data-en>Network</span><span data-id>Jaringan</span></a></li>
+    <li><a href="#team"     data-section="team"><span data-en>Team</span><span data-id>Tim</span></a></li>
+    <li><a href="#contact"  data-section="contact" class="n-cta"><span data-en>Contact</span><span data-id>Kontak</span></a></li>
+  </ul>
+  <button id="nav-toggle" aria-label="Toggle menu" aria-expanded="false"><span></span><span></span><span></span></button>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div id="hbg"></div><div id="hov"></div><canvas id="hc"></canvas>
+  <div class="hbody">
+    <div class="hey"><span class="hey-l"></span><span class="hey-t"><span data-en>Est. 2026 · Bekasi, Indonesia</span><span data-id>Berdiri 2026 · Bekasi, Indonesia</span></span></div>
+    <h1 class="ht">
+      <span class="hl"><span><span data-en>From Waste</span><span data-id>Dari Limbah</span></span></span>
+      <span class="hl"><span><span data-en>to <span class="hi">Watts</span></span><span data-id>menjadi <span class="hi">Energi</span></span></span></span>
+      <span class="hl"><span><span data-en>That Matter</span><span data-id>Yang Berarti</span></span></span>
+    </h1>
+    <div class="hf">
+      <p class="htag"><span data-en>Modular second-life EV battery power<br/>for emergency response &amp; remote operations.</span><span data-id>Energi baterai EV daur ulang yang modular<br/>untuk respons darurat &amp; operasi terpencil.</span></p>
+      <div class="hst">
+        <div class="hsi"><span class="hsk"><span data-en>Capacity</span><span data-id>Kapasitas</span></span><span class="hsv">5 kWh / brick</span></div>
+        <div class="hsi"><span class="hsk"><span data-en>Runtime</span><span data-id>Durasi</span></span><span class="hsv">8–12 hrs</span></div>
+        <div class="hsi"><span class="hsk"><span data-en>Base</span><span data-id>Basis</span></span><span class="hsv">Bekasi, ID</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="hscr"><div class="hscr-l"></div><span class="hscr-t">scroll</span></div>
+</section>
+
+<!-- MARQUEE -->
+<div class="mw" aria-hidden="true">
+  <div class="mi">
+    <div class="mc"><span data-en>Second-Life EV Batteries</span><span data-id>Baterai EV Daur Ulang</span><span class="md"></span></div>
+    <div class="mc"><span data-en>5 kWh PowerBricks</span><span data-id>PowerBrick 5 kWh</span><span class="md"></span></div>
+    <div class="mc">Bekasi, Indonesia<span class="md"></span></div>
+    <div class="mc"><span data-en>Stackable Modular Design</span><span data-id>Desain Modular Bertumpuk</span><span class="md"></span></div>
+    <div class="mc"><span data-en>Disaster Response Power</span><span data-id>Energi Respons Bencana</span><span class="md"></span></div>
+    <div class="mc"><span data-en>Zero Emissions</span><span data-id>Nol Emisi</span><span class="md"></span></div>
+    <div class="mc"><span data-en>Circular Energy Economy</span><span data-id>Ekonomi Energi Sirkular</span><span class="md"></span></div>
+    <div class="mc">Est. 2026<span class="md"></span></div>
+    <div class="mc"><span data-en>Second-Life EV Batteries</span><span data-id>Baterai EV Daur Ulang</span><span class="md"></span></div>
+    <div class="mc"><span data-en>5 kWh PowerBricks</span><span data-id>PowerBrick 5 kWh</span><span class="md"></span></div>
+    <div class="mc">Bekasi, Indonesia<span class="md"></span></div>
+    <div class="mc"><span data-en>Stackable Modular Design</span><span data-id>Desain Modular Bertumpuk</span><span class="md"></span></div>
+    <div class="mc"><span data-en>Disaster Response Power</span><span data-id>Energi Respons Bencana</span><span class="md"></span></div>
+    <div class="mc"><span data-en>Zero Emissions</span><span data-id>Nol Emisi</span><span class="md"></span></div>
+    <div class="mc"><span data-en>Circular Energy Economy</span><span data-id>Ekonomi Energi Sirkular</span><span class="md"></span></div>
+    <div class="mc">Est. 2026<span class="md"></span></div>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<section id="about" class="sec">
+  <div class="se fu"><span class="se-d"></span><span class="se-t"><span data-en>Who We Are</span><span data-id>Tentang Kami</span></span></div>
+  <h2 class="st">
+    <span class="ww"><span class="wi"><span data-en>Built</span><span data-id>Dibangun</span></span></span>
+    <span class="ww"><span class="wi"><span data-en>for</span><span data-id>untuk</span></span></span><br/>
+    <span class="ww"><span class="wi it"><span data-en>Critical</span><span data-id>Momen</span></span></span>
+    <span class="ww"><span class="wi"><span data-en>Moments</span><span data-id>Kritis</span></span></span>
+  </h2>
+  <div class="sr"></div>
+  <div class="ag">
+    <div class="fu">
+      <p class="pull" data-en>"Power where it's needed most — without the waste."</p>
+      <p class="pull" data-id>"Energi di mana paling dibutuhkan — tanpa limbah."</p>
+      <p class="ap" data-en><strong>StackWatt</strong> is a Bekasi-based energy solutions company turning retired EV batteries into modular, stackable power bricks for emergency response and remote operations across Southeast Asia.</p>
+      <p class="ap" data-id><strong>StackWatt</strong> adalah perusahaan solusi energi berbasis Bekasi yang mengubah baterai EV pensiun menjadi power brick modular dan bertumpuk untuk respons darurat dan operasi terpencil di seluruh Asia Tenggara.</p>
+      <p class="ap" data-en>Natural disasters hit Indonesia harder every year. When they do, emergency shelters go dark — medical equipment fails, communication drops, relief efforts stall. We built PowerBricks to change that.</p>
+      <p class="ap" data-id>Bencana alam melanda Indonesia semakin parah setiap tahun. Ketika terjadi, tempat penampungan darurat menjadi gelap — peralatan medis mati, komunikasi terputus, upaya bantuan terhenti. Kami membangun PowerBricks untuk mengubah itu.</p>
+      <p class="ap" data-en>Each unit repurposes second-life EV batteries that would otherwise become hazardous waste, giving them a decade more of useful life while delivering clean, silent, fuel-free power exactly where it's needed.</p>
+      <p class="ap" data-id>Setiap unit menggunakan kembali baterai EV bekas yang seharusnya menjadi limbah berbahaya, memberikan mereka satu dekade lagi kehidupan berguna sambil menghasilkan energi bersih, senyap, dan bebas bahan bakar tepat di mana dibutuhkan.</p>
+    </div>
+    <div class="pills">
+      <div class="pill fu"><span class="pn">01</span><div><p class="pill-h"><span data-en>Circular by Design</span><span data-id>Sirkular sejak Awal</span></p><p class="pb"><span data-en>EV batteries retired at 70–80% capacity still hold enormous power potential. We capture that value, reducing toxic waste while cutting production costs.</span><span data-id>Baterai EV yang dipensiunkan pada 70–80% kapasitas masih memiliki potensi energi yang besar. Kami menangkap nilai itu, mengurangi limbah beracun sekaligus menekan biaya produksi.</span></p></div></div>
+      <div class="pill fu"><span class="pn">02</span><div><p class="pill-h"><span data-en>Modular &amp; Scalable</span><span data-id>Modular &amp; Skalabel</span></p><p class="pb"><span data-en>Each PowerBrick delivers 5 kWh. Stack them in parallel to match any site's power demand — from a single medical tent to a full emergency coordination hub.</span><span data-id>Setiap PowerBrick menghasilkan 5 kWh. Susun secara paralel untuk memenuhi kebutuhan daya di lokasi mana pun — dari tenda medis tunggal hingga pusat koordinasi darurat penuh.</span></p></div></div>
+      <div class="pill fu"><span class="pn">03</span><div><p class="pill-h"><span data-en>Safe for Indoor Use</span><span data-id>Aman untuk Dalam Ruangan</span></p><p class="pb"><span data-en>Unlike diesel generators, PowerBricks are silent, emission-free, and carry an integrated BMS for thermal and voltage regulation. Safe for hospitals, shelters, and enclosed command centers.</span><span data-id>Tidak seperti generator diesel, PowerBricks senyap, bebas emisi, dan dilengkapi BMS terintegrasi untuk regulasi termal dan tegangan. Aman untuk rumah sakit, tempat penampungan, dan pusat komando tertutup.</span></p></div></div>
+      <div class="pill fu"><span class="pn">04</span><div><p class="pill-h"><span data-en>Long-Term Cost Advantage</span><span data-id>Keunggulan Biaya Jangka Panjang</span></p><p class="pb"><span data-en>Traditional generators cost up to Rp 40,000,000 per year in fuel alone. PowerBricks run on grid, solar, or generator recharging — near-zero fuel cost, low maintenance, 1-year warranty included.</span><span data-id>Generator tradisional menghabiskan hingga Rp 40.000.000 per tahun hanya untuk bahan bakar. PowerBricks diisi ulang melalui jaringan listrik, panel surya, atau generator — biaya bahan bakar hampir nol, perawatan rendah, garansi 1 tahun termasuk.</span></p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<section id="stats" class="sec">
+  <div class="se fu"><span class="se-d"></span><span class="se-t"><span data-en>Measured Impact</span><span data-id>Dampak Terukur</span></span></div>
+  <h2 class="st">
+    <span class="ww"><span class="wi"><span data-en>Numbers</span><span data-id>Angka</span></span></span>
+    <span class="ww"><span class="wi it"><span data-en>That</span><span data-id>Yang</span></span></span><br/>
+    <span class="ww"><span class="wi"><span data-en>Drive Us</span><span data-id>Mendorong Kami</span></span></span>
+  </h2>
+  <div class="sr"></div>
+  <div class="stats-grid fu">
+    <div class="stat"><span class="stat-num" data-target="500" data-suffix="">0</span><span class="stat-label"><span data-en>Year-1 Units Planned</span><span data-id>Unit Rencana Tahun 1</span></span><p class="stat-sub"><span data-en>PowerBricks deployed in first 12 months</span><span data-id>PowerBrick yang dikerahkan dalam 12 bulan pertama</span></p></div>
+    <div class="stat"><span class="stat-num" data-target="55" data-suffix="%">0</span><span class="stat-label"><span data-en>GHG Reduction</span><span data-id>Pengurangan GRK</span></span><p class="stat-sub"><span data-en>Compared to new lithium battery production</span><span data-id>Dibandingkan produksi baterai litium baru</span></p></div>
+    <div class="stat"><span class="stat-num" data-target="90" data-suffix="%">0</span><span class="stat-label"><span data-en>Batteries Eligible</span><span data-id>Baterai Layak Pakai</span></span><p class="stat-sub"><span data-en>Of retired EV batteries qualify for second-life use</span><span data-id>Baterai EV pensiun yang memenuhi syarat untuk digunakan kembali</span></p></div>
+    <div class="stat"><span class="stat-num" data-target="10" data-suffix="yr">0</span><span class="stat-label"><span data-en>Extended Lifespan</span><span data-id>Umur Diperpanjang</span></span><p class="stat-sub"><span data-en>Each battery lives a full decade longer in a PowerBrick</span><span data-id>Setiap baterai bertahan satu dekade lebih lama dalam PowerBrick</span></p></div>
+    <div class="stat"><span class="stat-num" data-target="8" data-suffix="–12h">0</span><span class="stat-label"><span data-en>Runtime Per Brick</span><span data-id>Durasi Per Brick</span></span><p class="stat-sub"><span data-en>Under typical emergency load conditions</span><span data-id>Dalam kondisi beban darurat tipikal</span></p></div>
+    <div class="stat"><span class="stat-num" data-target="5" data-suffix="">0</span><span class="stat-label"><span data-en>Distribution Hubs</span><span data-id>Pusat Distribusi</span></span><p class="stat-sub"><span data-en>Regional warehousing across Indonesia</span><span data-id>Pergudangan regional di seluruh Indonesia</span></p></div>
+  </div>
+</section>
+
+<!-- PRODUCTS -->
+<section id="products" class="sec">
+  <div class="se fu"><span class="se-d"></span><span class="se-t"><span data-en>Products &amp; Pricing</span><span data-id>Produk &amp; Harga</span></span></div>
+  <h2 class="st">
+    <span class="ww"><span class="wi"><span data-en>The</span><span data-id>Power</span></span></span>
+    <span class="ww"><span class="wi it"><span data-en>Power</span><span data-id>Brick</span></span></span><br/>
+    <span class="ww"><span class="wi"><span data-en>Brick</span><span data-id>StackWatt</span></span></span>
+  </h2>
+  <div class="sr"></div>
+  <div class="sg">
+    <div class="sv fu">
+      <span class="svn">5kWh</span>
+      <p class="svh">StackWatt PowerBrick</p>
+      <p class="svp"><span data-en>Our core product. Each PowerBrick contains a refurbished second-life EV battery module delivering 5 kWh of clean energy. Built with an integrated BMS and cooling system, it provides 8–12 hours of continuous power for emergency operations. Silent, emission-free, and safe for indoor use.</span><span data-id>Produk utama kami. Setiap PowerBrick berisi modul baterai EV daur ulang yang menghasilkan 5 kWh energi bersih. Dilengkapi BMS terintegrasi dan sistem pendingin, memberikan 8–12 jam daya berkelanjutan untuk operasi darurat. Senyap, bebas emisi, dan aman untuk dalam ruangan.</span></p>
+      <p class="svp" style="margin-top:.8rem;color:var(--amber);font-family:var(--M);font-size:.42rem;letter-spacing:2px;">IDR 15.000.000 / unit &nbsp;·&nbsp; <span data-en>1-year warranty</span><span data-id>Garansi 1 tahun</span></p>
+      <span class="svb"><span data-en>Buy Outright</span><span data-id>Beli Langsung</span></span>
+    </div>
+    <div class="sv fu">
+      <span class="svn"><span data-en>Rent</span><span data-id>Sewa</span></span>
+      <p class="svh"><span data-en>Monthly Rental Program</span><span data-id>Program Sewa Bulanan</span></p>
+      <p class="svp"><span data-en>Deploy PowerBricks without capital outlay. Ideal for NGOs, government agencies, and organizations with variable power needs. Free maintenance included for the duration of the rental period.</span><span data-id>Gunakan PowerBricks tanpa pengeluaran modal. Ideal untuk LSM, lembaga pemerintah, dan organisasi dengan kebutuhan daya variabel. Perawatan gratis termasuk selama periode sewa.</span></p>
+      <p class="svp" style="margin-top:.8rem;color:var(--amber);font-family:var(--M);font-size:.42rem;letter-spacing:2px;">IDR 1.500.000 / unit / <span data-en>month</span><span data-id>bulan</span></p>
+      <span class="svb"><span data-en>Rental Model</span><span data-id>Model Sewa</span></span>
+    </div>
+    <div class="sv fu">
+      <span class="svn">Stack</span>
+      <p class="svh"><span data-en>Parallel Stacking System</span><span data-id>Sistem Tumpuk Paralel</span></p>
+      <p class="svp"><span data-en>Connect multiple PowerBricks in parallel to scale power output to any site's exact demand. Our proprietary stacking interface makes it tool-free and field-ready — no electrician required on site.</span><span data-id>Sambungkan beberapa PowerBrick secara paralel untuk meningkatkan output daya sesuai kebutuhan lokasi. Antarmuka tumpuk kami membuatnya tanpa alat dan siap lapangan — tidak perlu teknisi listrik di lokasi.</span></p>
+      <span class="svb"><span data-en>Scalable Power</span><span data-id>Daya Skalabel</span></span>
+    </div>
+    <div class="sv fu">
+      <span class="svn">B2B</span>
+      <p class="svh"><span data-en>Bulk &amp; Long-Term Contracts</span><span data-id>Kontrak Massal &amp; Jangka Panjang</span></p>
+      <p class="svp"><span data-en>Government agencies, UN bodies, and large NGOs can negotiate bulk pricing and priority deployment agreements. We offer dedicated account management and SLA-backed response times for registered partners.</span><span data-id>Lembaga pemerintah, badan PBB, dan LSM besar dapat menegosiasikan harga massal dan perjanjian pengerahan prioritas. Kami menawarkan manajemen akun khusus dan waktu respons berbasis SLA untuk mitra terdaftar.</span></p>
+      <span class="svb"><span data-en>Partnership Inquiry</span><span data-id>Pertanyaan Kemitraan</span></span>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="how" class="sec">
+  <div class="se fu"><span class="se-d"></span><span class="se-t"><span data-en>How It Works</span><span data-id>Cara Kerja</span></span></div>
+  <h2 class="st">
+    <span class="ww"><span class="wi"><span data-en>From</span><span data-id>Dari</span></span></span>
+    <span class="ww"><span class="wi it"><span data-en>Retired</span><span data-id>Baterai</span></span></span><br/>
+    <span class="ww"><span class="wi"><span data-en>Battery</span><span data-id>Pensiun</span></span></span>
+    <span class="ww"><span class="wi"><span data-en>to Deployed</span><span data-id>ke Lapangan</span></span></span>
+  </h2>
+  <div class="sr"></div>
+  <p class="how-intro fu"><span data-en>Each PowerBrick begins life as a retired EV battery — discarded by the automotive industry at 70–80% capacity, still carrying enormous energy potential. We capture that potential, test it, and put it back to work.</span><span data-id>Setiap PowerBrick dimulai sebagai baterai EV pensiun — dibuang industri otomotif pada kapasitas 70–80%, masih menyimpan potensi energi yang besar. Kami menangkap potensi itu, mengujinya, dan mengembalikannya bekerja.</span></p>
+  <div class="how-steps fu">
+    <div class="hstep">
+      <span class="hstep-num">01</span>
+      <p class="hstep-h"><span data-en>Battery Acquisition</span><span data-id>Pengadaan Baterai</span></p>
+      <p class="hstep-p"><span data-en>We source retired EV batteries in bulk from dealers and OEMs — preferring models like the Nissan Leaf and BYD e6, no older than 10 years. Batteries are imported primarily through our proximity to the Tanjung Priok Seaport.</span><span data-id>Kami mendapatkan baterai EV pensiun secara massal dari dealer dan OEM — lebih memilih model seperti Nissan Leaf dan BYD e6, tidak lebih dari 10 tahun. Baterai diimpor terutama melalui kedekatan kami dengan Pelabuhan Tanjung Priok.</span></p>
+      <div class="hstep-tip"><span><span data-en>Note</span><span data-id>Catatan</span></span><p><span data-en>Global EV growth ensures a consistent, growing supply of second-life battery material for years to come.</span><span data-id>Pertumbuhan EV global memastikan pasokan material baterai daur ulang yang konsisten dan terus berkembang.</span></p></div>
+    </div>
+    <div class="hstep">
+      <span class="hstep-num">02</span>
+      <p class="hstep-h"><span data-en>Testing &amp; Refurbishment</span><span data-id>Pengujian &amp; Pembaruan</span></p>
+      <p class="hstep-p"><span data-en>Each battery is disassembled and tested using diagnostic machines for capacity, thermal behavior, and voltage stability. Units that don't pass our threshold are repaired in-house.</span><span data-id>Setiap baterai dibongkar dan diuji menggunakan mesin diagnostik untuk kapasitas, perilaku termal, dan stabilitas tegangan. Unit yang tidak lulus diperbaiki di dalam perusahaan.</span></p>
+      <div class="hstep-tip"><span><span data-en>Standard</span><span data-id>Standar</span></span><p><span data-en>Our performance benchmarks exceed industry minimums for second-life battery applications.</span><span data-id>Tolok ukur kinerja kami melampaui minimum industri untuk aplikasi baterai daur ulang.</span></p></div>
+    </div>
+    <div class="hstep">
+      <span class="hstep-num">03</span>
+      <p class="hstep-h"><span data-en>Assembly &amp; BMS Integration</span><span data-id>Perakitan &amp; Integrasi BMS</span></p>
+      <p class="hstep-p"><span data-en>Approved cells are configured into 5 kWh modular units and fitted with our integrated BMS and cooling components. Each brick receives 6 AC sockets, USB ports, and DC output, then is quality-checked before packaging.</span><span data-id>Sel yang disetujui dikonfigurasi menjadi unit modular 5 kWh dan dipasang dengan BMS terintegrasi dan komponen pendingin. Setiap brick mendapatkan 6 soket AC, port USB, dan output DC, lalu diperiksa sebelum pengemasan.</span></p>
+      <div class="hstep-tip"><span><span data-en>Safety</span><span data-id>Keamanan</span></span><p><span data-en>The BMS regulates temperature and voltage continuously, keeping operation safe in all conditions.</span><span data-id>BMS mengatur suhu dan tegangan secara terus-menerus, menjaga operasi tetap aman dalam semua kondisi.</span></p></div>
+    </div>
+    <div class="hstep">
+      <span class="hstep-num">04</span>
+      <p class="hstep-h"><span data-en>Warehousing &amp; Deployment</span><span data-id>Pergudangan &amp; Pengerahan</span></p>
+      <p class="hstep-p"><span data-en>Fully charged bricks are held in our decentralized warehousing network across Indonesia. When a disaster strikes or an order is placed, units are dispatched immediately from the nearest location.</span><span data-id>Brick yang terisi penuh disimpan dalam jaringan pergudangan terdesentralisasi kami di seluruh Indonesia. Ketika bencana melanda, unit segera dikirim dari lokasi terdekat.</span></p>
+      <div class="hstep-tip"><span><span data-en>Speed</span><span data-id>Kecepatan</span></span><p><span data-en>Local outposts in Medan, Balikpapan, Denpasar, and Makassar keep response times under 24 hours for most of Indonesia.</span><span data-id>Pos lokal di Medan, Balikpapan, Denpasar, dan Makassar menjaga waktu respons di bawah 24 jam untuk sebagian besar Indonesia.</span></p></div>
+    </div>
+  </div>
+  <div class="how-specs fu">
+    <div class="hspec-col a">
+      <div class="hspec-head"><div class="hspec-dot a"></div><span class="hspec-head-t"><span data-en>Each Brick Powers</span><span data-id>Setiap Brick Menyuplai</span></span></div>
+      <ul class="hspec-list">
+        <li><span data-en>Up to 15 LED lights simultaneously</span><span data-id>Hingga 15 lampu LED secara bersamaan</span></li>
+        <li><span data-en>3 fans for shelter ventilation</span><span data-id>3 kipas untuk ventilasi tempat penampungan</span></li>
+        <li><span data-en>20 phone chargers at once</span><span data-id>20 pengisi daya ponsel sekaligus</span></li>
+        <li><span data-en>1 mini medical refrigerator</span><span data-id>1 lemari es medis mini</span></li>
+        <li><span data-en>Essential medical monitoring equipment</span><span data-id>Peralatan pemantauan medis penting</span></li>
+        <li><span data-en>8–12 hours continuous under typical load</span><span data-id>8–12 jam berkelanjutan di bawah beban tipikal</span></li>
+      </ul>
+    </div>
+    <div class="hspec-col b">
+      <div class="hspec-head"><div class="hspec-dot b"></div><span class="hspec-head-t"><span data-en>Charging Compatible With</span><span data-id>Kompatibel Diisi dengan</span></span></div>
+      <ul class="hspec-list">
+        <li><span data-en>Grid electricity (standard AC)</span><span data-id>Listrik jaringan (AC standar)</span></li>
+        <li><span data-en>Solar panel arrays</span><span data-id>Panel surya</span></li>
+        <li><span data-en>Diesel or petrol generators</span><span data-id>Generator diesel atau bensin</span></li>
+        <li><span data-en>Color-coded charge indicator (green / yellow / red)</span><span data-id>Indikator pengisian berkode warna (hijau / kuning / merah)</span></li>
+        <li><span data-en>Parallel stacking for combined output</span><span data-id>Penumpukan paralel untuk output gabungan</span></li>
+        <li><span data-en>Field-replaceable modular cells</span><span data-id>Sel modular yang dapat diganti di lapangan</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- NETWORK -->
+<section id="network" class="sec">
+  <div class="se fu"><span class="se-d"></span><span class="se-t"><span data-en>Our Network</span><span data-id>Jaringan Kami</span></span></div>
+  <h2 class="st">
+    <span class="ww"><span class="wi"><span data-en>Indonesia</span><span data-id>Jangkauan</span></span></span>
+    <span class="ww"><span class="wi it"><span data-en>Wide,</span><span data-id>Seluruh</span></span></span><br/>
+    <span class="ww"><span class="wi"><span data-en>Always</span><span data-id>Indonesia,</span></span></span>
+    <span class="ww"><span class="wi"><span data-en>Ready</span><span data-id>Siap Sedia</span></span></span>
+  </h2>
+  <div class="sr"></div>
+  <div class="net-wrap">
+    <div class="fu">
+      <p class="net-intro"><span data-en>A decentralized warehousing strategy across Indonesia means PowerBricks are never far from where they're needed. Our manufacturing hub in Bekasi is backed by four regional outposts for rapid disaster response.</span><span data-id>Strategi pergudangan terdesentralisasi di seluruh Indonesia berarti PowerBricks tidak pernah jauh dari tempat yang membutuhkan. Pusat manufaktur kami di Bekasi didukung oleh empat pos regional untuk respons bencana yang cepat.</span></p>
+      <div class="net-list" id="net-list"></div>
+    </div>
+    <div class="fu">
+      <div class="net-map-wrap">
+        <div class="net-map" id="net-map">
+          <canvas id="map-canvas"></canvas>
+          <div class="net-map-pins" id="map-pins"></div>
+          <div class="map-overlay">
+            <span class="map-note"><span data-en>5 active sites across Indonesia</span><span data-id>5 lokasi aktif di seluruh Indonesia</span></span>
+            <a class="map-ext" href="https://maps.google.com/?q=Bekasi+Indonesia" target="_blank" rel="noopener"><span data-en>View Map ↗</span><span data-id>Buka Peta ↗</span></a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TEAM -->
+<section id="team" class="sec">
+  <div class="se fu"><span class="se-d"></span><span class="se-t"><span data-en>The Team</span><span data-id>Tim Kami</span></span></div>
+  <h2 class="st">
+    <span class="ww"><span class="wi"><span data-en>People</span><span data-id>Orang-orang</span></span></span>
+    <span class="ww"><span class="wi it"><span data-en>Behind</span><span data-id>di Balik</span></span></span><br/>
+    <span class="ww"><span class="wi"><span data-en>the Bricks</span><span data-id>PowerBrick</span></span></span>
+  </h2>
+  <div class="sr"></div>
+  <div class="team-grid fu">
+    <div class="team-card">
+      <div class="team-avatar">MG</div>
+      <p class="team-name">Maxwell Manuel Gunardi</p>
+      <p class="team-role">CEO / CTO</p>
+      <p class="team-desc"><span data-en>Overall leadership and strategy. Responsible for key decisions, technical direction, and building partnerships with government and NGO stakeholders across Southeast Asia.</span><span data-id>Kepemimpinan dan strategi keseluruhan. Bertanggung jawab atas keputusan utama, arah teknis, dan membangun kemitraan dengan pemangku kepentingan pemerintah dan LSM di seluruh Asia Tenggara.</span></p>
+    </div>
+    <div class="team-card">
+      <div class="team-avatar">CC</div>
+      <p class="team-name">Chelsy Clarence Natalia</p>
+      <p class="team-role"><span data-en>Operations Manager</span><span data-id>Manajer Operasi</span></p>
+      <p class="team-desc"><span data-en>Oversees product quality, production workflow, and supply chain management. Ensures every PowerBrick that leaves the facility meets StackWatt's performance standards.</span><span data-id>Mengawasi kualitas produk, alur produksi, dan manajemen rantai pasokan. Memastikan setiap PowerBrick yang meninggalkan fasilitas memenuhi standar kinerja StackWatt.</span></p>
+    </div>
+    <div class="team-card">
+      <div class="team-avatar">GA</div>
+      <p class="team-name">Gladys Anastasia Sharon</p>
+      <p class="team-role"><span data-en>Marketing &amp; Business Development</span><span data-id>Pemasaran &amp; Pengembangan Bisnis</span></p>
+      <p class="team-desc"><span data-en>Drives customer acquisition and investor relations. Leads promotion strategy, field demonstrations, and partnership development with humanitarian organizations.</span><span data-id>Mendorong akuisisi pelanggan dan hubungan investor. Memimpin strategi promosi, demonstrasi lapangan, dan pengembangan kemitraan dengan organisasi kemanusiaan.</span></p>
+    </div>
+    <div class="team-card">
+      <div class="team-avatar">AS</div>
+      <p class="team-name">Axton Reign Sander</p>
+      <p class="team-role"><span data-en>Finance Manager</span><span data-id>Manajer Keuangan</span></p>
+      <p class="team-desc"><span data-en>Manages all financial decisions — pricing models, budgeting, and ensuring the company remains financially sustainable through our growth trajectory to Year 3.</span><span data-id>Mengelola semua keputusan keuangan — model penetapan harga, penganggaran, dan memastikan perusahaan tetap berkelanjutan secara finansial hingga Tahun 3.</span></p>
+    </div>
+    <div class="team-card">
+      <div class="team-avatar">RW</div>
+      <p class="team-name">Richellyn Wijaya</p>
+      <p class="team-role"><span data-en>Human Resources</span><span data-id>Sumber Daya Manusia</span></p>
+      <p class="team-desc"><span data-en>Responsible for recruitment, employee development, and maintaining a productive workplace culture as StackWatt scales its team across manufacturing and distribution.</span><span data-id>Bertanggung jawab atas rekrutmen, pengembangan karyawan, dan mempertahankan budaya kerja yang produktif seiring StackWatt mengembangkan timnya di manufaktur dan distribusi.</span></p>
+    </div>
+  </div>
+  <div class="team-share fu">
+    <p class="team-share-t"><span data-en>Interested in <em>joining our mission?</em></span><span data-id>Tertarik <em>bergabung dengan misi kami?</em></span></p>
+    <div class="team-actions">
+      <a href="#contact" class="ta-btn primary"><span data-en>Partner With Us</span><span data-id>Bermitra Dengan Kami</span></a>
+      <a href="#contact" class="ta-btn"><span data-en>Get in Touch</span><span data-id>Hubungi Kami</span></a>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact" class="sec">
+  <div class="se fu"><span class="se-d"></span><span class="se-t"><span data-en>Get In Touch</span><span data-id>Hubungi Kami</span></span></div>
+  <h2 class="st">
+    <span class="ww"><span class="wi it"><span data-en>Ready</span><span data-id>Siap</span></span></span>
+    <span class="ww"><span class="wi"><span data-en>to</span><span data-id>untuk</span></span></span><br/>
+    <span class="ww"><span class="wi"><span data-en>Power Up?</span><span data-id>Mulai?</span></span></span>
+  </h2>
+  <div class="sr"></div>
+  <div class="cg">
+    <div class="fu">
+      <p class="ci"><span data-en>Whether you're a government agency, humanitarian NGO, or private company operating in remote or high-risk environments — we'd like to hear from you.</span><span data-id>Baik Anda lembaga pemerintah, LSM kemanusiaan, atau perusahaan swasta yang beroperasi di lingkungan terpencil atau berisiko tinggi — kami ingin mendengar dari Anda.</span></p>
+      <div class="crs">
+        <div class="cr fu"><span class="ck">Email</span><span class="cv"><a href="mailto:help@stackwatt.id">help@stackwatt.id</a></span></div>
+        <div class="cr fu"><span class="ck">WhatsApp</span><span class="cv"><a href="https://wa.me/6282119012029" target="_blank" rel="noopener">+62 821 1901 2029</a></span></div>
+        <div class="cr fu"><span class="ck">HQ</span><span class="cv">Bekasi Regency, West Java, Indonesia</span></div>
+        <div class="cr fu"><span class="ck"><span data-en>Hours</span><span data-id>Jam</span></span><span class="cv"><span data-en>Mon–Fri 08:00–17:00 WIB</span><span data-id>Sen–Jum 08:00–17:00 WIB</span></span></div>
+        <div class="cr fu"><span class="ck"><span data-en>24/7 Support</span><span data-id>Dukungan 24/7</span></span><span class="cv"><span data-en>Available for active rental clients</span><span data-id>Tersedia untuk klien sewa aktif</span></span></div>
+      </div>
+    </div>
+    <div class="fu">
+      <form id="cf" novalidate>
+        <div class="fr">
+          <input type="text" id="f-name" class="fph" data-en="Your Name" data-id="Nama Anda" placeholder="Your Name" required autocomplete="name"/>
+          <input type="email" id="f-email" class="fph" data-en="Email Address" data-id="Alamat Email" placeholder="Email Address" required autocomplete="email"/>
+        </div>
+        <p class="err-msg" id="err-name" data-msg-en="Please enter your name." data-msg-id="Masukkan nama Anda.">Please enter your name.</p>
+        <p class="err-msg" id="err-email" data-msg-en="Please enter a valid email." data-msg-id="Masukkan email yang valid.">Please enter a valid email.</p>
+        <input type="text" class="fph" data-en="Organization / Company Name" data-id="Nama Organisasi / Perusahaan" placeholder="Organization / Company Name" autocomplete="organization"/>
+        <select id="csel" onchange="this.classList.add('sv2')">
+          <option value="" disabled selected id="sel-ph">I am interested in...</option>
+          <option value="buy" data-en="Purchasing PowerBricks" data-id="Pembelian PowerBricks">Purchasing PowerBricks</option>
+          <option value="rent" data-en="Monthly Rental Program" data-id="Program Sewa Bulanan">Monthly Rental Program</option>
+          <option value="partner" data-en="Long-Term Supply Partnership" data-id="Kemitraan Pasokan Jangka Panjang">Long-Term Supply Partnership</option>
+          <option value="q" data-en="General Inquiry" data-id="Pertanyaan Umum">General Inquiry</option>
+        </select>
+        <textarea class="fph" data-en="Tell us about your power needs — scale, location, timeline..." data-id="Ceritakan kebutuhan daya Anda — skala, lokasi, waktu..." placeholder="Tell us about your power needs — scale, location, timeline..."></textarea>
+        <button type="submit" class="fb" id="fsub"><span><span data-en>Send Inquiry</span><span data-id>Kirim Pertanyaan</span></span></button>
+      </form>
+      <div class="fok" id="fok">
+        <p class="fok-t"><span data-en>Thank you.</span><span data-id>Terima kasih.</span></p>
+        <p class="fok-s"><span data-en>Our team in Bekasi will be in touch shortly.</span><span data-id>Tim kami di Bekasi akan segera menghubungi Anda.</span></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer id="ft">
+  <div class="ft-brand">
+    <span class="fl">StackWatt<br/><span data-en>Energy Solutions</span><span data-id>Solusi Energi</span></span>
+    <p><span data-en>Modular second-life battery power.<br/>Bekasi, West Java, Indonesia.</span><span data-id>Energi baterai daur ulang modular.<br/>Bekasi, Jawa Barat, Indonesia.</span></p>
+    <a href="https://wa.me/6282119012029" target="_blank" rel="noopener" class="ft-cta"><span data-en>WhatsApp Us</span><span data-id>Hubungi via WA</span></a>
+  </div>
+  <div class="ft-links">
+    <span class="ft-label"><span data-en>Navigate</span><span data-id>Navigasi</span></span>
+    <a href="#about"><span data-en>About Us</span><span data-id>Tentang Kami</span></a>
+    <a href="#products"><span data-en>Products</span><span data-id>Produk</span></a>
+    <a href="#how"><span data-en>How It Works</span><span data-id>Cara Kerja</span></a>
+    <a href="#network"><span data-en>Network</span><span data-id>Jaringan</span></a>
+    <a href="#team"><span data-en>Team</span><span data-id>Tim</span></a>
+    <a href="#contact"><span data-en>Contact</span><span data-id>Kontak</span></a>
+  </div>
+  <div class="ft-copy">
+    <p>© 2026 StackWatt</p>
+    <p>Bekasi, Indonesia</p>
+    <p>Est. 2026</p>
+  </div>
+</footer>
+
+<script>
+(function(){
+'use strict';
+function stubGSAP(){if(typeof gsap==='undefined'){window.gsap={to:function(){},from:function(){},fromTo:function(){},set:function(){},registerPlugin:function(){}};window.ScrollTrigger={create:function(){},update:function(){},refresh:function(){}};}}
+
+document.addEventListener('DOMContentLoaded',function(){
+  initLoader();initCursor();initSound();initForm();
+  initMobileNav();initScrollProgress();initScrolledNav();initNetwork();initLang();
+});
+window.addEventListener('load',function(){
+  stubGSAP();
+  if(typeof ScrollTrigger!=='undefined')gsap.registerPlugin(ScrollTrigger);
+  initParallax();initFluidCanvas();initScrollReveals();initMagnetic();initStatCounters();initActiveNav();initMapCanvas();
+});
+
+/* ══ LOADER ══ */
+function initLoader(){
+  var bar=document.getElementById('ld-bar'),numEl=document.getElementById('ld-n'),loader=document.getElementById('loader');
+  if(!loader)return;
+  var exitCalled=false;
+  function pad(n){return n<10?'00'+n:n<100?'0'+n:''+n;}
+  function exitLoader(){if(exitCalled)return;exitCalled=true;loader.classList.add('exit');setTimeout(function(){loader.style.display='none';revealHero();},950);}
+  var safety=setTimeout(exitLoader,4000);
+  var pct=0;
+  var iv=setInterval(function(){
+    pct+=Math.floor(Math.random()*12)+4;if(pct>=100)pct=100;
+    if(bar)bar.style.width=pct+'%';if(numEl)numEl.textContent=pad(pct);
+    if(pct>=100){clearInterval(iv);clearTimeout(safety);setTimeout(exitLoader,300);}
+  },45);
+}
+
+function revealHero(){
+  stubGSAP();
+  gsap.to('.nav-logo',{opacity:1,duration:.5,delay:.1});
+  gsap.to('#nav a',{opacity:.45,duration:.5,stagger:.07,delay:.15});
+  gsap.to('#nav-toggle',{opacity:1,duration:.5,delay:.3});
+  gsap.to('.hey-t',{clipPath:'inset(0 0% 0 0)',duration:.7,delay:.3,ease:'power3.out'});
+  gsap.to('.hl>span',{y:'0%',duration:.9,stagger:.12,delay:.45,ease:'power3.out'});
+  gsap.to('.htag',{opacity:1,y:0,duration:.7,delay:.95,ease:'power2.out'});
+  gsap.to('.hsi',{opacity:1,y:0,duration:.6,stagger:.08,delay:1.05,ease:'power2.out'});
+  gsap.to('.hscr',{opacity:1,duration:.6,delay:1.5});
+  document.querySelectorAll('.fui').forEach(function(el){setTimeout(function(){el.classList.add('on');},1600);});
+  setTimeout(function(){if(typeof ScrollTrigger!=='undefined')ScrollTrigger.refresh();},1200);
+  setTimeout(function(){if(window._snd)window._snd.brandChime();},1800);
+}
+
+function initScrollProgress(){
+  var bar=document.getElementById('spb');if(!bar)return;
+  window.addEventListener('scroll',function(){var total=document.documentElement.scrollHeight-window.innerHeight;bar.style.width=(total>0?(window.scrollY/total*100):0)+'%';},{passive:true});
+}
+function initScrolledNav(){
+  var nav=document.getElementById('nav');if(!nav)return;
+  function check(){nav.classList.toggle('scrolled',window.scrollY>80);}
+  window.addEventListener('scroll',check,{passive:true});check();
+}
+function initActiveNav(){
+  var sections=document.querySelectorAll('section[id]'),links=document.querySelectorAll('#nav a[data-section]');
+  if(!sections.length||!links.length)return;
+  function update(){var sy=window.scrollY+120,cur='';sections.forEach(function(s){if(s.offsetTop<=sy)cur=s.id;});links.forEach(function(a){a.classList.toggle('nav-active',a.dataset.section===cur);});}
+  window.addEventListener('scroll',update,{passive:true});update();
+}
+function initMobileNav(){
+  var toggle=document.getElementById('nav-toggle'),drawer=document.getElementById('mob-nav');
+  if(!toggle||!drawer)return;
+  toggle.addEventListener('click',function(){var open=toggle.classList.toggle('open');drawer.classList.toggle('open',open);toggle.setAttribute('aria-expanded',open);document.body.style.overflow=open?'hidden':'';});
+}
+window.closeMobNav=function(){var t=document.getElementById('nav-toggle'),d=document.getElementById('mob-nav');if(t)t.classList.remove('open');if(d)d.classList.remove('open');document.body.style.overflow='';};
+
+function initCursor(){
+  var dot=document.getElementById('cd'),ring=document.getElementById('cr');if(!dot||!ring)return;
+  var mx=0,my=0,rx=0,ry=0;
+  document.addEventListener('mousemove',function(e){mx=e.clientX;my=e.clientY;});
+  (function loop(){dot.style.left=mx+'px';dot.style.top=my+'px';rx+=(mx-rx)*.1;ry+=(my-ry)*.1;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(loop);})();
+  document.querySelectorAll('a,button,.sv,.pill,.cr,input,textarea,select,#ui-s,.stat,.hstep,.team-card,.net-item,.map-pin,.ta-btn,.fb,.lo').forEach(function(el){el.addEventListener('mouseenter',function(){document.body.classList.add('hov');});el.addEventListener('mouseleave',function(){document.body.classList.remove('hov');});});
+}
+
+function initParallax(){
+  var bg=document.getElementById('hbg'),vh=window.innerHeight;
+  window.addEventListener('scroll',function(){if(window.scrollY<vh&&bg)bg.style.transform='translateY('+window.scrollY*.22+'px)';},{passive:true});
+}
+
+function initFluidCanvas(){
+  var cv=document.getElementById('hc');if(!cv)return;
+  var ctx=cv.getContext('2d'),W,H,t=0;
+  function resize(){W=cv.width=cv.offsetWidth||window.innerWidth;H=cv.height=cv.offsetHeight||window.innerHeight;}
+  requestAnimationFrame(function(){resize();animate();});
+  window.addEventListener('resize',resize,{passive:true});
+  function noise(x,y,z){return Math.sin(x*1.3+z)*Math.cos(y*.8+z*.7)*Math.sin((x+y)*.5+z*1.2);}
+  function animate(){
+    t+=.0015;ctx.clearRect(0,0,W,H);
+    for(var i=0;i<5;i++){var ph=i*(Math.PI*2/5),cx=W*(.2+.6*(.5+.5*Math.sin(t*.4+ph))),cy=H*(.15+.7*(.5+.5*Math.cos(t*.3+ph*.8))),r=W*(.06+.1*(.5+.5*noise(i*.5,t*.5,t*.2)));var grad=ctx.createRadialGradient(cx,cy,0,cx,cy,r),alpha=.016+.01*(.5+.5*Math.sin(t+ph));grad.addColorStop(0,'rgba(200,169,110,'+alpha+')');grad.addColorStop(1,'rgba(200,169,110,0)');ctx.beginPath();for(var s=0;s<=48;s++){var a=s/48*Math.PI*2,d=1+.3*noise(Math.cos(a)*2,Math.sin(a)*2,t+i),px=cx+r*d*Math.cos(a),py=cy+r*d*Math.sin(a);s===0?ctx.moveTo(px,py):ctx.lineTo(px,py);}ctx.closePath();ctx.fillStyle=grad;ctx.fill();}
+    ctx.save();for(var l=0;l<3;l++){ctx.beginPath();var yb=H*(.25+l*.2);for(var x=0;x<=W;x+=3){var y=yb+30*noise(x*.004,l*.5,t*.5);x===0?ctx.moveTo(x,y):ctx.lineTo(x,y);}ctx.strokeStyle='rgba(200,169,110,'+(.008+l*.003)+')';ctx.lineWidth=.8;ctx.stroke();}
+    ctx.restore();requestAnimationFrame(animate);
+  }
+}
+
+/* ══ NETWORK — Indonesia only ══ */
+var LOCATIONS=[
+  {name:'StackWatt HQ — Manufaktur',name_en:'StackWatt HQ — Manufacturing',addr:'Bekasi Regency, Jawa Barat',type_en:'HQ',type_id:'Pusat',badge:'hub',x:.52,y:.68},
+  {name:'Regional — Medan',name_en:'Regional — Medan',addr:'Medan, Sumatera Utara',type_en:'Regional',type_id:'Regional',badge:'out',x:.28,y:.52},
+  {name:'Regional — Balikpapan',name_en:'Regional — Balikpapan',addr:'Balikpapan, Kalimantan Timur',type_en:'Regional',type_id:'Regional',badge:'out',x:.63,y:.58},
+  {name:'Regional — Denpasar',name_en:'Regional — Denpasar',addr:'Denpasar, Bali',type_en:'Regional',type_id:'Regional',badge:'out',x:.60,y:.74},
+  {name:'Regional — Makassar',name_en:'Regional — Makassar',addr:'Makassar, Sulawesi Selatan',type_en:'Regional',type_id:'Regional',badge:'out',x:.72,y:.65},
+];
+
+function initNetwork(){
+  renderNetwork();
+}
+function renderNetwork(){
+  var el=document.getElementById('net-list');if(!el)return;
+  var lang=document.documentElement.dataset.lang||'en';
+  el.innerHTML='';
+  LOCATIONS.forEach(function(loc){
+    var item=document.createElement('div');item.className='net-item';
+    var name=lang==='id'?loc.name:loc.name_en;
+    var type=lang==='id'?loc.type_id:loc.type_en;
+    item.innerHTML='<div><p class="net-name">'+name+'</p><p class="net-addr">'+loc.addr+'</p></div>'
+      +'<div class="net-meta"><span class="net-type">'+type+'</span>'
+      +'<span class="net-badge '+loc.badge+'">'+loc.badge.toUpperCase()+'</span></div>';
+    el.appendChild(item);
+  });
+}
+
+/* ══ MAP CANVAS — Indonesia focused ══ */
+function initMapCanvas(){
+  var cv=document.getElementById('map-canvas');if(!cv)return;
+  var ctx=cv.getContext('2d');
+  function resize(){var wrap=cv.parentElement;cv.width=wrap.offsetWidth;cv.height=wrap.offsetHeight;drawMap();placePins();}
+  window.addEventListener('resize',resize,{passive:true});resize();
+
+  function drawMap(){
+    var W=cv.width,H=cv.height;
+    ctx.clearRect(0,0,W,H);
+    ctx.fillStyle='#141310';ctx.fillRect(0,0,W,H);
+    // grid
+    ctx.strokeStyle='rgba(200,169,110,.04)';ctx.lineWidth=1;
+    for(var x=0;x<W;x+=W/10){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+    for(var y=0;y<H;y+=H/8){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+    // Simplified Indonesia island shapes
+    ctx.strokeStyle='rgba(200,169,110,.1)';ctx.lineWidth=1.5;
+    ctx.fillStyle='rgba(200,169,110,.04)';
+    // Sumatra
+    ctx.beginPath();ctx.moveTo(W*.1,H*.35);ctx.bezierCurveTo(W*.15,H*.25,W*.38,H*.32,W*.42,H*.55);ctx.bezierCurveTo(W*.3,H*.62,W*.1,H*.58,W*.1,H*.35);ctx.closePath();ctx.fill();ctx.stroke();
+    // Java
+    ctx.beginPath();ctx.moveTo(W*.38,H*.62);ctx.bezierCurveTo(W*.45,H*.58,W*.68,H*.6,W*.72,H*.68);ctx.bezierCurveTo(W*.65,H*.75,W*.4,H*.72,W*.38,H*.62);ctx.closePath();ctx.fill();ctx.stroke();
+    // Kalimantan
+    ctx.beginPath();ctx.moveTo(W*.48,H*.25);ctx.bezierCurveTo(W*.55,H*.18,W*.78,H*.2,W*.82,H*.4);ctx.bezierCurveTo(W*.78,H*.58,W*.55,H*.62,W*.48,H*.55);ctx.bezierCurveTo(W*.44,H*.45,W*.44,H*.35,W*.48,H*.25);ctx.closePath();ctx.fill();ctx.stroke();
+    // Sulawesi (simplified)
+    ctx.beginPath();ctx.moveTo(W*.78,H*.3);ctx.bezierCurveTo(W*.82,H*.28,W*.88,H*.35,W*.88,H*.5);ctx.bezierCurveTo(W*.85,H*.6,W*.78,H*.58,W*.78,H*.3);ctx.closePath();ctx.fill();ctx.stroke();
+    // Bali (small dot)
+    ctx.beginPath();ctx.arc(W*.73,H*.68,W*.018,0,Math.PI*2);ctx.fill();ctx.stroke();
+    // Label
+    ctx.fillStyle='rgba(200,169,110,.06)';ctx.font='500 9px DM Mono, monospace';ctx.textAlign='center';
+    ctx.fillText('INDONESIA',W*.5,H*.9);
+  }
+
+  function placePins(){
+    var pinsEl=document.getElementById('map-pins');if(!pinsEl)return;
+    pinsEl.innerHTML='';
+    LOCATIONS.forEach(function(loc,i){
+      var pin=document.createElement('div');pin.className='map-pin';
+      pin.style.left=(loc.x*100)+'%';pin.style.top=(loc.y*100)+'%';
+      var isHQ=i===0;var color=isHQ?'#c8a96e':'#524e49';
+      var label=loc.name_en.replace('StackWatt HQ — ','').replace('Regional — ','');
+      pin.innerHTML='<div class="map-pin-label">'+label+'</div>'
+        +'<svg width="'+(isHQ?20:14)+'" height="'+(isHQ?28:20)+'" viewBox="0 0 14 20" fill="none">'
+        +'<path d="M7 0C3.13 0 0 3.13 0 7c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" fill="'+color+'" opacity="'+(isHQ?'1':'.8')+'"/>'
+        +'<circle cx="7" cy="7" r="2.5" fill="white" opacity=".9"/>'
+        +'</svg>';
+      pinsEl.appendChild(pin);
+    });
+  }
+}
+
+/* ══ STAT COUNTERS ══ */
+function initStatCounters(){
+  var stats=document.querySelectorAll('.stat-num[data-target]');if(!stats.length)return;
+  function animateCount(el){
+    var target=parseFloat(el.dataset.target),suffix=el.dataset.suffix||'',isDecimal=(target%1!==0),duration=1800,start=performance.now();
+    function step(now){var p=Math.min((now-start)/duration,1),ease=1-Math.pow(1-p,3),val=target*ease;el.textContent=(isDecimal?val.toFixed(1):Math.floor(val))+suffix;if(p<1)requestAnimationFrame(step);else el.textContent=(isDecimal?target.toFixed(1):target)+suffix;}
+    requestAnimationFrame(step);
+  }
+  if(typeof IntersectionObserver!=='undefined'){
+    var io=new IntersectionObserver(function(entries){entries.forEach(function(e){if(e.isIntersecting){animateCount(e.target);io.unobserve(e.target);}});},{threshold:0.4});
+    stats.forEach(function(el){io.observe(el);});
+  } else {stats.forEach(function(el){el.textContent=parseFloat(el.dataset.target)+(el.dataset.suffix||'');});}
+}
+
+/* ══ SCROLL REVEALS ══ */
+function initScrollReveals(){
+  document.querySelectorAll('.wi').forEach(function(wi,i){var t=wi.closest('.st');if(!t)return;gsap.to(wi,{y:'0%',duration:.8,ease:'power3.out',delay:(i%5)*.07,scrollTrigger:{trigger:t,start:'top 83%',once:true}});});
+  document.querySelectorAll('.fu').forEach(function(el,i){gsap.to(el,{opacity:1,y:0,duration:.7,ease:'power2.out',delay:(i%4)*.06,scrollTrigger:{trigger:el,start:'top 87%',once:true}});});
+  gsap.from('.sv',{y:24,opacity:0,duration:.75,stagger:.1,ease:'power2.out',scrollTrigger:{trigger:'.sg',start:'top 79%',once:true}});
+  gsap.from('.pill',{y:18,opacity:0,duration:.6,stagger:.1,ease:'power2.out',scrollTrigger:{trigger:'.pills',start:'top 81%',once:true}});
+  gsap.from('.cr',{y:12,opacity:0,duration:.5,stagger:.07,ease:'power2.out',scrollTrigger:{trigger:'.crs',start:'top 83%',once:true}});
+  gsap.from('.stat',{y:20,opacity:0,duration:.65,stagger:.12,ease:'power2.out',scrollTrigger:{trigger:'.stats-grid',start:'top 79%',once:true}});
+  gsap.from('.hstep',{y:20,opacity:0,duration:.65,stagger:.1,ease:'power2.out',scrollTrigger:{trigger:'.how-steps',start:'top 79%',once:true}});
+  gsap.from('.team-card',{y:20,opacity:0,duration:.6,stagger:.08,ease:'power2.out',scrollTrigger:{trigger:'.team-grid',start:'top 79%',once:true}});
+  gsap.from('.net-item',{y:14,opacity:0,duration:.5,stagger:.07,ease:'power2.out',scrollTrigger:{trigger:'.net-list',start:'top 83%',once:true}});
+}
+
+/* ══ MAGNETIC ══ */
+function initMagnetic(){
+  var btn=document.getElementById('fsub');if(!btn)return;
+  btn.addEventListener('mousemove',function(e){var r=this.getBoundingClientRect();gsap.to(this,{x:(e.clientX-r.left-r.width/2)*.16,y:(e.clientY-r.top-r.height/2)*.16,duration:.35,ease:'power2.out'});});
+  btn.addEventListener('mouseleave',function(){gsap.to(this,{x:0,y:0,duration:.55,ease:'elastic.out(1,.4)'});});
+}
+
+/* ══ SOUND ══ */
+function initSound(){
+  var AC=null,master=null,soundOn=false,brandPlayed=false;
+  function boot(){if(AC)return true;try{AC=new(window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=.75;master.connect(AC.destination);return true;}catch(e){return false;}}
+  function env(g,p,a,d){var n=AC.currentTime;g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(p,n+a);g.gain.exponentialRampToValueAtTime(.0001,n+a+d);}
+  function click(vol){if(!AC)return;vol=vol||.055;var len=Math.floor(AC.sampleRate*.038),buf=AC.createBuffer(1,len,AC.sampleRate),dta=buf.getChannelData(0);for(var i=0;i<len;i++)dta[i]=(Math.random()*2-1)*Math.pow(1-i/len,3);var src=AC.createBufferSource();src.buffer=buf;var bp=AC.createBiquadFilter();bp.type='bandpass';bp.frequency.value=2400;bp.Q.value=1.4;var g1=AC.createGain();g1.gain.setValueAtTime(vol,AC.currentTime);g1.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+.04);src.connect(bp);bp.connect(g1);g1.connect(master);src.start();src.stop(AC.currentTime+.05);var o=AC.createOscillator(),g2=AC.createGain();o.type='sine';o.frequency.setValueAtTime(160,AC.currentTime);o.frequency.exponentialRampToValueAtTime(55,AC.currentTime+.05);env(g2,vol*.35,.003,.06);o.connect(g2);g2.connect(master);o.start();o.stop(AC.currentTime+.07);}
+  function hover(){if(!AC||!soundOn)return;var len=Math.floor(AC.sampleRate*.028),buf=AC.createBuffer(1,len,AC.sampleRate),dta=buf.getChannelData(0);for(var i=0;i<len;i++)dta[i]=(Math.random()*2-1)*Math.exp(-i/len*12);var src=AC.createBufferSource();src.buffer=buf;var hp=AC.createBiquadFilter();hp.type='highpass';hp.frequency.value=4000;var g=AC.createGain();g.gain.setValueAtTime(.008,AC.currentTime);g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+.03);src.connect(hp);hp.connect(g);g.connect(master);src.start();src.stop(AC.currentTime+.03);}
+  function success(){if(!AC)return;[440,554].forEach(function(f,i){setTimeout(function(){var o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(0,AC.currentTime);g.gain.linearRampToValueAtTime(.022,AC.currentTime+.015);g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+.9);o.connect(g);g.connect(master);o.start();o.stop(AC.currentTime+1);},i*130);});}
+  function brandChime(){if(!AC||brandPlayed)return;brandPlayed=true;[349.2,440,523.3].forEach(function(f,i){setTimeout(function(){var o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,AC.currentTime);g.gain.linearRampToValueAtTime(.018,AC.currentTime+.02);g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+1.0);o.connect(g);g.connect(master);o.start();o.stop(AC.currentTime+1.1);},i*160);});}
+  function tick(){if(!AC)return;var o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.value=880;env(g,.012,.004,.035);o.connect(g);g.connect(master);o.start();o.stop(AC.currentTime+.05);}
+  var sBtn=document.getElementById('ui-s');
+  if(sBtn)sBtn.addEventListener('click',function(){if(!boot())return;soundOn=!soundOn;sBtn.classList.toggle('active',soundOn);tick();});
+  document.querySelectorAll('#nav a').forEach(function(a){a.addEventListener('click',function(){if(boot())click(.05);});a.addEventListener('mouseenter',hover);});
+  document.querySelectorAll('input,textarea').forEach(function(el){el.addEventListener('focus',function(){if(boot()&&soundOn)click(.03);});});
+  document.querySelectorAll('.sv,.pill,.stat,.hstep,.team-card').forEach(function(el){el.addEventListener('mouseenter',hover);});
+  window._snd={success:success,brandChime:brandChime,tick:tick,isOn:function(){return soundOn;}};
+}
+
+/* ══ LANGUAGE ══ */
+function updateSelectOptions(lang){
+  var ph=document.getElementById('sel-ph');
+  if(ph)ph.text=lang==='id'?'Saya tertarik dengan...':'I am interested in...';
+  var sel=document.getElementById('csel');
+  if(sel){
+    var opts=[
+      {en:'Purchasing PowerBricks',id:'Pembelian PowerBricks'},
+      {en:'Monthly Rental Program',id:'Program Sewa Bulanan'},
+      {en:'Long-Term Supply Partnership',id:'Kemitraan Pasokan Jangka Panjang'},
+      {en:'General Inquiry',id:'Pertanyaan Umum'}
+    ];
+    for(var i=1;i<sel.options.length;i++){var o=opts[i-1];if(o)sel.options[i].text=o[lang]||o.en;}
+  }
+}
+function initLang(){
+  var html=document.documentElement,btns=document.querySelectorAll('.lo');
+  btns.forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var lang=this.dataset.l;if(html.dataset.lang===lang)return;
+      html.dataset.lang=lang;
+      html.lang=lang==='id'?'id':'en';
+      btns.forEach(function(b){b.classList.toggle('a',b.dataset.l===lang);});
+      // Update input placeholders
+      document.querySelectorAll('.fph').forEach(function(el){
+        var ph=el.dataset[lang]||el.dataset.en;if(ph)el.placeholder=ph;
+      });
+      // Update error messages
+      document.querySelectorAll('.err-msg').forEach(function(el){
+        var k='msg'+lang.charAt(0).toUpperCase()+lang.slice(1);if(el.dataset[k])el.textContent=el.dataset[k];
+      });
+      updateSelectOptions(lang);
+      // Re-render network list in new language
+      renderNetwork();
+      if(window._snd)window._snd.tick();
+    });
+  });
+  updateSelectOptions('en');
+}
+
+/* ══ FORM ══ */
+function initForm(){
+  var form=document.getElementById('cf'),ok=document.getElementById('fok');
+  var nameEl=document.getElementById('f-name'),emailEl=document.getElementById('f-email');
+  var errName=document.getElementById('err-name'),errEmail=document.getElementById('err-email');
+  if(!form)return;
+  function clearErr(el,msg){if(el)el.classList.remove('err');if(msg)msg.classList.remove('show');}
+  if(nameEl)nameEl.addEventListener('input',function(){clearErr(nameEl,errName);});
+  if(emailEl)emailEl.addEventListener('input',function(){clearErr(emailEl,errEmail);});
+  form.addEventListener('submit',function(e){
+    e.preventDefault();
+    var valid=true,emailRe=/^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if(nameEl&&!nameEl.value.trim()){nameEl.classList.add('err');if(errName)errName.classList.add('show');valid=false;}
+    if(emailEl&&!emailRe.test(emailEl.value.trim())){emailEl.classList.add('err');if(errEmail)errEmail.classList.add('show');valid=false;}
+    if(!valid)return;
+    if(window._snd)window._snd.success();
+    stubGSAP();
+    gsap.to(form,{opacity:0,y:-12,duration:.45,ease:'power2.in',onComplete:function(){
+      form.style.display='none';
+      if(ok){ok.style.display='block';gsap.fromTo(ok,{opacity:0,y:12},{opacity:1,y:0,duration:.5,ease:'power2.out'});}
+    }});
+  });
+}
+
+})();
+</script>
+</body>
+</html>
+    <div class="hstep">
+      <span class="hstep-num">01</span>
+      <p class="hstep-h">Battery Acquisition</p>
+      <p class="hstep-p">We source retired EV batteries in bulk from dealers and OEMs — preferring models like the Nissan Leaf and BYD e6, no older than 10 years. Batteries are imported primarily through our proximity to the Tanjung Priok Seaport.</p>
+      <div class="hstep-tip"><span>Note</span><p>Global EV growth ensures a consistent, growing supply of second-life battery material for years to come.</p></div>
+    </div>
+    <div class="hstep">
+      <span class="hstep-num">02</span>
+      <p class="hstep-h">Testing &amp; Refurbishment</p>
+      <p class="hstep-p">Each battery is disassembled and tested using diagnostic machines for capacity, thermal behavior, and voltage stability. Units that don't pass our threshold are repaired in-house. Only certified modules move forward.</p>
+      <div class="hstep-tip"><span>Standard</span><p>Our performance benchmarks exceed industry minimums for second-life battery applications.</p></div>
+    </div>
+    <div class="hstep">
+      <span class="hstep-num">03</span>
+      <p class="hstep-h">Assembly &amp; BMS Integration</p>
+      <p class="hstep-p">Approved cells are configured into 5 kWh modular units and fitted with our integrated Battery Management System and cooling components. Each brick receives 6 AC sockets, USB ports, and DC output, then is quality-checked before packaging.</p>
+      <div class="hstep-tip"><span>Safety</span><p>The BMS regulates temperature and voltage continuously, keeping operation safe in all conditions.</p></div>
+    </div>
+    <div class="hstep">
+      <span class="hstep-num">04</span>
+      <p class="hstep-h">Warehousing &amp; Deployment</p>
+      <p class="hstep-p">Fully charged bricks are held in our decentralized warehousing network across Indonesia and major global hubs. When a disaster strikes or an order is placed, units are dispatched immediately from the nearest location.</p>
+      <div class="hstep-tip"><span>Speed</span><p>Local outposts in Medan, Balikpapan, Denpasar, and Makassar keep response times under 24 hours for most of Indonesia.</p></div>
+    </div>
+  </div>
+  <div class="how-specs fu">
+    <div class="hspec-col a">
+      <div class="hspec-head"><div class="hspec-dot a"></div><span class="hspec-head-t">Each Brick Powers</span></div>
+      <ul class="hspec-list">
+        <li>Up to 15 LED lights simultaneously</li>
+        <li>3 fans for shelter ventilation</li>
+        <li>20 phone chargers at once</li>
+        <li>1 mini medical refrigerator</li>
+        <li>Essential medical monitoring equipment</li>
+        <li>8–12 hours continuous under typical load</li>
+      </ul>
+    </div>
+    <div class="hspec-col b">
+      <div class="hspec-head"><div class="hspec-dot b"></div><span class="hspec-head-t">Charging Compatible With</span></div>
+      <ul class="hspec-list">
+        <li>Grid electricity (standard AC)</li>
+        <li>Solar panel arrays</li>
+        <li>Diesel or petrol generators</li>
+        <li>Color-coded charge indicator (green / yellow / red)</li>
+        <li>Parallel stacking for combined output</li>
+        <li>Field-replaceable modular cells</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- NETWORK -->
+<section id="network" class="sec">
+  <div class="se fu"><span class="se-d"></span><span class="se-t">Our Network</span></div>
+  <h2 class="st">
+    <span class="ww"><span class="wi">Global</span></span>
+    <span class="ww"><span class="wi it">Reach,</span></span><br/>
+    <span class="ww"><span class="wi">Local</span></span>
+    <span class="ww"><span class="wi">Speed</span></span>
+  </h2>
+  <div class="sr"></div>
+  <div class="net-wrap">
+    <div class="fu">
+      <p class="net-intro">A decentralized warehousing strategy means PowerBricks are never far from where they're needed. Our manufacturing hub is in Bekasi, while regional and global outposts ensure rapid deployment worldwide.</p>
+      <div class="net-list" id="net-list">
+        <!-- JS rendered -->
+      </div>
+    </div>
+    <div class="fu">
+      <div class="net-map-wrap">
+        <div class="net-map" id="net-map">
+          <canvas id="map-canvas"></canvas>
+          <div class="net-map-pins" id="map-pins"></div>
+          <div class="map-overlay">
+            <span class="map-note">9 active sites — 4 global · 5 regional</span>
+            <a class="map-ext" href="https://maps.google.com" target="_blank" rel="noopener">View Map ↗</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TEAM -->
+<section id="team" class="sec">
+  <div class="se fu"><span class="se-d"></span><span class="se-t">The Team</span></div>
+  <h2 class="st">
+    <span class="ww"><span class="wi">People</span></span>
+    <span class="ww"><span class="wi it">Behind</span></span><br/>
+    <span class="ww"><span class="wi">the Bricks</span></span>
+  </h2>
+  <div class="sr"></div>
+  <div class="team-grid fu">
+    <div class="team-card">
+      <div class="team-avatar">MG</div>
+      <p class="team-name">Maxwell Manuel Gunardi</p>
+      <p class="team-role">CEO / CTO</p>
+      <p class="team-desc">Overall leadership and strategy. Responsible for key decisions, technical direction, and building partnerships with government and NGO stakeholders across Southeast Asia.</p>
+    </div>
+    <div class="team-card">
+      <div class="team-avatar">CC</div>
+      <p class="team-name">Chelsy Clarence Natalia</p>
+      <p class="team-role">Operations Manager</p>
+      <p class="team-desc">Oversees product quality, production workflow, and supply chain management. Ensures every PowerBrick that leaves the facility meets StackWatt's performance standards.</p>
+    </div>
+    <div class="team-card">
+      <div class="team-avatar">GA</div>
+      <p class="team-name">Gladys Anastasia Sharon</p>
+      <p class="team-role">Marketing &amp; Business Development</p>
+      <p class="team-desc">Drives customer acquisition and investor relations. Leads promotion strategy, field demonstrations, and partnership development with humanitarian organizations.</p>
+    </div>
+    <div class="team-card">
+      <div class="team-avatar">AS</div>
+      <p class="team-name">Axton Reign Sander</p>
+      <p class="team-role">Finance Manager</p>
+      <p class="team-desc">Manages all financial decisions — pricing models, budgeting, and ensuring the company remains financially sustainable through our growth trajectory to Year 3.</p>
+    </div>
+    <div class="team-card">
+      <div class="team-avatar">RW</div>
+      <p class="team-name">Richellyn Wijaya</p>
+      <p class="team-role">Human Resources</p>
+      <p class="team-desc">Responsible for recruitment, employee development, and maintaining a productive workplace culture as StackWatt scales its team across manufacturing and distribution.</p>
+    </div>
+  </div>
+  <div class="team-share fu">
+    <p class="team-share-t">Interested in <em>joining our mission?</em></p>
+    <div class="team-actions">
+      <a href="#contact" class="ta-btn primary">Partner With Us</a>
+      <a href="#contact" class="ta-btn">Get in Touch</a>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact" class="sec">
+  <div class="se fu"><span class="se-d"></span><span class="se-t">Get In Touch</span></div>
+  <h2 class="st">
+    <span class="ww"><span class="wi it">Ready</span></span>
+    <span class="ww"><span class="wi">to</span></span><br/>
+    <span class="ww"><span class="wi">Power Up?</span></span>
+  </h2>
+  <div class="sr"></div>
+  <div class="cg">
+    <div class="fu">
+      <p class="ci">Whether you're a government agency, humanitarian NGO, or private company operating in remote or high-risk environments — we'd like to hear from you.</p>
+      <div class="crs">
+        <div class="cr fu"><span class="ck">Email</span><span class="cv"><a href="/cdn-cgi/l/email-protection#b7dfd2dbdbd8f7c4c3d6d4dcc0d6c3c399ded3"><span class="__cf_email__" data-cfemail="3e565b5252517e4d4a5f5d55495f4a4a10575a">[email&#160;protected]</span></a></span></div>
+        <div class="cr fu"><span class="ck">WhatsApp</span><span class="cv"><a href="https://wa.me/6200000000000" target="_blank" rel="noopener">+62 — — — — — —</a></span></div>
+        <div class="cr fu"><span class="ck">HQ</span><span class="cv">Bekasi Regency, West Java, Indonesia</span></div>
+        <div class="cr fu"><span class="ck">Hours</span><span class="cv">Mon–Fri 08:00–17:00 WIB</span></div>
+        <div class="cr fu"><span class="ck">24/7 Support</span><span class="cv">Available for active rental clients</span></div>
+      </div>
+    </div>
+    <div class="fu">
+      <form id="cf" novalidate>
+        <div class="fr">
+          <input type="text" id="f-name" placeholder="Your Name" required autocomplete="name"/>
+          <input type="email" id="f-email" placeholder="Email Address" required autocomplete="email"/>
+        </div>
+        <p class="err-msg" id="err-name">Please enter your name.</p>
+        <p class="err-msg" id="err-email">Please enter a valid email.</p>
+        <input type="text" placeholder="Organization / Company Name" autocomplete="organization"/>
+        <select id="csel" onchange="this.classList.add('sv2')">
+          <option value="" disabled selected>I am interested in...</option>
+          <option value="buy">Purchasing PowerBricks</option>
+          <option value="rent">Monthly Rental Program</option>
+          <option value="partner">Long-Term Supply Partnership</option>
+          <option value="q">General Inquiry</option>
+        </select>
+        <textarea placeholder="Tell us about your power needs — scale, location, timeline..."></textarea>
+        <button type="submit" class="fb" id="fsub"><span>Send Inquiry</span></button>
+      </form>
+      <div class="fok" id="fok">
+        <p class="fok-t">Thank you.</p>
+        <p class="fok-s">Our team in Bekasi will be in touch shortly.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer id="ft">
+  <div class="ft-brand">
+    <span class="fl">StackWatt<br/>Energy Solutions</span>
+    <p>Modular second-life battery power.<br/>Bekasi, West Java, Indonesia.</p>
+    <a href="/cdn-cgi/l/email-protection#95fdf0f9f9fad5e6e1f4f6fee2f4e1e1bbfcf1" class="ft-cta">Email Us</a>
+  </div>
+  <div class="ft-links">
+    <span class="ft-label">Navigate</span>
+    <a href="#about">About Us</a>
+    <a href="#products">Products</a>
+    <a href="#how">How It Works</a>
+    <a href="#network">Network</a>
+    <a href="#team">Team</a>
+    <a href="#contact">Contact</a>
+  </div>
+  <div class="ft-copy">
+    <p>© 2026 StackWatt</p>
+    <p>Bekasi, Indonesia</p>
+    <p>Est. 2026</p>
+  </div>
+</footer>
+
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+(function(){
+'use strict';
+function stubGSAP(){if(typeof gsap==='undefined'){window.gsap={to:function(){},from:function(){},fromTo:function(){},set:function(){},registerPlugin:function(){}};window.ScrollTrigger={create:function(){},update:function(){},refresh:function(){}};}}
+
+document.addEventListener('DOMContentLoaded',function(){
+  initLoader();initCursor();initSound();initForm();
+  initMobileNav();initScrollProgress();initScrolledNav();initNetwork();
+});
+window.addEventListener('load',function(){
+  stubGSAP();
+  if(typeof ScrollTrigger!=='undefined')gsap.registerPlugin(ScrollTrigger);
+  initParallax();initFluidCanvas();initScrollReveals();initMagnetic();initStatCounters();initActiveNav();initMapCanvas();
+});
+
+/* ══ LOADER ══ */
+function initLoader(){
+  var bar=document.getElementById('ld-bar'),numEl=document.getElementById('ld-n'),loader=document.getElementById('loader');
+  if(!loader)return;
+  var exitCalled=false;
+  function pad(n){return n<10?'00'+n:n<100?'0'+n:''+n;}
+  function exitLoader(){if(exitCalled)return;exitCalled=true;loader.classList.add('exit');setTimeout(function(){loader.style.display='none';revealHero();},950);}
+  var safety=setTimeout(exitLoader,4000);
+  var pct=0;
+  var iv=setInterval(function(){
+    pct+=Math.floor(Math.random()*12)+4;if(pct>=100)pct=100;
+    if(bar)bar.style.width=pct+'%';if(numEl)numEl.textContent=pad(pct);
+    if(pct>=100){clearInterval(iv);clearTimeout(safety);setTimeout(exitLoader,300);}
+  },45);
+}
+
+function revealHero(){
+  stubGSAP();
+  gsap.to('.nav-logo',{opacity:1,duration:.5,delay:.1});
+  gsap.to('#nav a',{opacity:.45,duration:.5,stagger:.07,delay:.15});
+  gsap.to('#nav-toggle',{opacity:1,duration:.5,delay:.3});
+  gsap.to('.hey-t',{clipPath:'inset(0 0% 0 0)',duration:.7,delay:.3,ease:'power3.out'});
+  gsap.to('.hl>span',{y:'0%',duration:.9,stagger:.12,delay:.45,ease:'power3.out'});
+  gsap.to('.htag',{opacity:1,y:0,duration:.7,delay:.95,ease:'power2.out'});
+  gsap.to('.hsi',{opacity:1,y:0,duration:.6,stagger:.08,delay:1.05,ease:'power2.out'});
+  gsap.to('.hscr',{opacity:1,duration:.6,delay:1.5});
+  document.querySelectorAll('.fui').forEach(function(el){setTimeout(function(){el.classList.add('on');},1600);});
+  setTimeout(function(){if(typeof ScrollTrigger!=='undefined')ScrollTrigger.refresh();},1200);
+  setTimeout(function(){if(window._snd)window._snd.brandChime();},1800);
+}
+
+function initScrollProgress(){
+  var bar=document.getElementById('spb');if(!bar)return;
+  window.addEventListener('scroll',function(){var total=document.documentElement.scrollHeight-window.innerHeight;bar.style.width=(total>0?(window.scrollY/total*100):0)+'%';},{passive:true});
+}
+
+function initScrolledNav(){
+  var nav=document.getElementById('nav');if(!nav)return;
+  function check(){nav.classList.toggle('scrolled',window.scrollY>80);}
+  window.addEventListener('scroll',check,{passive:true});check();
+}
+
+function initActiveNav(){
+  var sections=document.querySelectorAll('section[id]'),links=document.querySelectorAll('#nav a[data-section]');
+  if(!sections.length||!links.length)return;
+  function update(){var sy=window.scrollY+120,cur='';sections.forEach(function(s){if(s.offsetTop<=sy)cur=s.id;});links.forEach(function(a){a.classList.toggle('nav-active',a.dataset.section===cur);});}
+  window.addEventListener('scroll',update,{passive:true});update();
+}
+
+function initMobileNav(){
+  var toggle=document.getElementById('nav-toggle'),drawer=document.getElementById('mob-nav');
+  if(!toggle||!drawer)return;
+  toggle.addEventListener('click',function(){var open=toggle.classList.toggle('open');drawer.classList.toggle('open',open);toggle.setAttribute('aria-expanded',open);document.body.style.overflow=open?'hidden':'';});
+}
+window.closeMobNav=function(){var t=document.getElementById('nav-toggle'),d=document.getElementById('mob-nav');if(t)t.classList.remove('open');if(d)d.classList.remove('open');document.body.style.overflow='';};
+
+function initCursor(){
+  var dot=document.getElementById('cd'),ring=document.getElementById('cr');if(!dot||!ring)return;
+  var mx=0,my=0,rx=0,ry=0;
+  document.addEventListener('mousemove',function(e){mx=e.clientX;my=e.clientY;});
+  (function loop(){dot.style.left=mx+'px';dot.style.top=my+'px';rx+=(mx-rx)*.1;ry+=(my-ry)*.1;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(loop);})();
+  document.querySelectorAll('a,button,.sv,.pill,.cr,input,textarea,select,#ui-s,.stat,.hstep,.team-card,.net-item,.map-pin,.ta-btn,.fb').forEach(function(el){el.addEventListener('mouseenter',function(){document.body.classList.add('hov');});el.addEventListener('mouseleave',function(){document.body.classList.remove('hov');});});
+}
+
+function initParallax(){
+  var bg=document.getElementById('hbg'),vh=window.innerHeight;
+  window.addEventListener('scroll',function(){if(window.scrollY<vh&&bg)bg.style.transform='translateY('+window.scrollY*.22+'px)';},{passive:true});
+}
+
+function initFluidCanvas(){
+  var cv=document.getElementById('hc');if(!cv)return;
+  var ctx=cv.getContext('2d'),W,H,t=0;
+  function resize(){W=cv.width=cv.offsetWidth||window.innerWidth;H=cv.height=cv.offsetHeight||window.innerHeight;}
+  requestAnimationFrame(function(){resize();animate();});
+  window.addEventListener('resize',resize,{passive:true});
+  function noise(x,y,z){return Math.sin(x*1.3+z)*Math.cos(y*.8+z*.7)*Math.sin((x+y)*.5+z*1.2);}
+  function animate(){
+    t+=.0015;ctx.clearRect(0,0,W,H);
+    for(var i=0;i<5;i++){var ph=i*(Math.PI*2/5),cx=W*(.2+.6*(.5+.5*Math.sin(t*.4+ph))),cy=H*(.15+.7*(.5+.5*Math.cos(t*.3+ph*.8))),r=W*(.06+.1*(.5+.5*noise(i*.5,t*.5,t*.2)));var grad=ctx.createRadialGradient(cx,cy,0,cx,cy,r),alpha=.016+.01*(.5+.5*Math.sin(t+ph));grad.addColorStop(0,'rgba(200,169,110,'+alpha+')');grad.addColorStop(1,'rgba(200,169,110,0)');ctx.beginPath();for(var s=0;s<=48;s++){var a=s/48*Math.PI*2,d=1+.3*noise(Math.cos(a)*2,Math.sin(a)*2,t+i),px=cx+r*d*Math.cos(a),py=cy+r*d*Math.sin(a);s===0?ctx.moveTo(px,py):ctx.lineTo(px,py);}ctx.closePath();ctx.fillStyle=grad;ctx.fill();}
+    ctx.save();for(var l=0;l<3;l++){ctx.beginPath();var yb=H*(.25+l*.2);for(var x=0;x<=W;x+=3){var y=yb+30*noise(x*.004,l*.5,t*.5);x===0?ctx.moveTo(x,y):ctx.lineTo(x,y);}ctx.strokeStyle='rgba(200,169,110,'+(.008+l*.003)+')';ctx.lineWidth=.8;ctx.stroke();}
+    ctx.restore();requestAnimationFrame(animate);
+  }
+}
+
+/* ══ NETWORK ══ */
+var LOCATIONS=[
+  {name:'StackWatt HQ — Manufacturing',addr:'Bekasi Regency, West Java, Indonesia',type:'HQ',badge:'hub',x:.62,y:.52},
+  {name:'Global Hub — Shanghai',addr:'Shanghai, China',type:'Global',badge:'out',x:.82,y:.28},
+  {name:'Global Hub — Dubai',addr:'Dubai, UAE',type:'Global',badge:'out',x:.55,y:.38},
+  {name:'Global Hub — Salvador',addr:'Salvador, Brazil',type:'Global',badge:'out',x:.28,y:.65},
+  {name:'Global Hub — Austin',addr:'Austin, USA',type:'Global',badge:'out',x:.18,y:.38},
+  {name:'Regional — Medan',addr:'Medan, North Sumatra, Indonesia',type:'Regional',badge:'out',x:.67,y:.55},
+  {name:'Regional — Balikpapan',addr:'Balikpapan, East Kalimantan, Indonesia',type:'Regional',badge:'out',x:.72,y:.58},
+  {name:'Regional — Denpasar',addr:'Denpasar, Bali, Indonesia',type:'Regional',badge:'out',x:.70,y:.62},
+  {name:'Regional — Makassar',addr:'Makassar, South Sulawesi, Indonesia',type:'Regional',badge:'out',x:.76,y:.60},
+];
+
+function initNetwork(){
+  var el=document.getElementById('net-list');if(!el)return;
+  LOCATIONS.forEach(function(loc){
+    var item=document.createElement('div');item.className='net-item';
+    item.innerHTML='<div><p class="net-name">'+loc.name+'</p><p class="net-addr">'+loc.addr+'</p></div>'
+      +'<div class="net-meta"><span class="net-type">'+loc.type+'</span>'
+      +'<span class="net-badge '+loc.badge+'">'+loc.badge.toUpperCase()+'</span></div>';
+    el.appendChild(item);
+  });
+}
+
+/* ══ MAP CANVAS ══ */
+function initMapCanvas(){
+  var cv=document.getElementById('map-canvas');if(!cv)return;
+  var ctx=cv.getContext('2d');
+  function resize(){var wrap=cv.parentElement;cv.width=wrap.offsetWidth;cv.height=wrap.offsetHeight;drawMap();placePins();}
+  window.addEventListener('resize',resize,{passive:true});resize();
+
+  function drawMap(){
+    var W=cv.width,H=cv.height;
+    ctx.clearRect(0,0,W,H);
+    ctx.fillStyle='#141310';ctx.fillRect(0,0,W,H);
+    ctx.strokeStyle='rgba(200,169,110,.04)';ctx.lineWidth=1;
+    for(var x=0;x<W;x+=W/12){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+    for(var y=0;y<H;y+=H/8){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+    // Simplified world continent outlines
+    ctx.strokeStyle='rgba(200,169,110,.07)';ctx.lineWidth=1.5;
+    // Draw minimal continent shapes
+    var continents=[
+      [[.05,.3],[.32,.25],[.35,.55],[.28,.68],[.08,.6],[.05,.3]], // Americas
+      [[.42,.22],[.62,.18],[.65,.55],[.58,.7],[.44,.65],[.42,.22]], // Europe/Africa
+      [[.62,.2],[.85,.15],[.9,.5],[.82,.65],[.65,.6],[.62,.2]], // Asia/Oceania
+    ];
+    continents.forEach(function(pts){
+      ctx.beginPath();
+      pts.forEach(function(p,i){i===0?ctx.moveTo(p[0]*W,p[1]*H):ctx.lineTo(p[0]*W,p[1]*H);});
+      ctx.closePath();ctx.stroke();
+      ctx.fillStyle='rgba(200,169,110,.025)';ctx.fill();
+    });
+    ctx.fillStyle='rgba(200,169,110,.06)';ctx.font='500 9px DM Mono, monospace';ctx.letterSpacing='2px';ctx.textAlign='center';ctx.fillText('GLOBAL DEPLOYMENT NETWORK',W*.5,H*.88);
+  }
+
+  function placePins(){
+    var pinsEl=document.getElementById('map-pins');if(!pinsEl)return;
+    pinsEl.innerHTML='';
+    LOCATIONS.forEach(function(loc,i){
+      var pin=document.createElement('div');pin.className='map-pin';
+      pin.style.left=(loc.x*100)+'%';pin.style.top=(loc.y*100)+'%';
+      var isHQ=i===0;var color=isHQ?'#c8a96e':'#524e49';
+      pin.innerHTML='<div class="map-pin-label">'+loc.name.split('—')[0].trim()+'</div>'
+        +'<svg width="'+(isHQ?20:14)+'" height="'+(isHQ?28:20)+'" viewBox="0 0 14 20" fill="none">'
+        +'<path d="M7 0C3.13 0 0 3.13 0 7c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" fill="'+color+'" opacity="'+(isHQ?'1':'.8')+'"/>'
+        +'<circle cx="7" cy="7" r="2.5" fill="white" opacity=".9"/>'
+        +'</svg>';
+      pinsEl.appendChild(pin);
+    });
+  }
+}
+
+/* ══ STAT COUNTERS ══ */
+function initStatCounters(){
+  var stats=document.querySelectorAll('.stat-num[data-target]');if(!stats.length)return;
+  function animateCount(el){
+    var target=parseFloat(el.dataset.target),suffix=el.dataset.suffix||'',isDecimal=(target%1!==0),duration=1800,start=performance.now();
+    function step(now){var p=Math.min((now-start)/duration,1),ease=1-Math.pow(1-p,3),val=target*ease;el.textContent=(isDecimal?val.toFixed(1):Math.floor(val))+suffix;if(p<1)requestAnimationFrame(step);else el.textContent=(isDecimal?target.toFixed(1):target)+suffix;}
+    requestAnimationFrame(step);
+  }
+  if(typeof IntersectionObserver!=='undefined'){
+    var io=new IntersectionObserver(function(entries){entries.forEach(function(e){if(e.isIntersecting){animateCount(e.target);io.unobserve(e.target);}});},{threshold:0.4});
+    stats.forEach(function(el){io.observe(el);});
+  } else {stats.forEach(function(el){el.textContent=parseFloat(el.dataset.target)+(el.dataset.suffix||'');});}
+}
+
+/* ══ SCROLL REVEALS ══ */
+function initScrollReveals(){
+  document.querySelectorAll('.wi').forEach(function(wi,i){var t=wi.closest('.st');if(!t)return;gsap.to(wi,{y:'0%',duration:.8,ease:'power3.out',delay:(i%5)*.07,scrollTrigger:{trigger:t,start:'top 83%',once:true}});});
+  document.querySelectorAll('.fu').forEach(function(el,i){gsap.to(el,{opacity:1,y:0,duration:.7,ease:'power2.out',delay:(i%4)*.06,scrollTrigger:{trigger:el,start:'top 87%',once:true}});});
+  gsap.from('.sv',{y:24,opacity:0,duration:.75,stagger:.1,ease:'power2.out',scrollTrigger:{trigger:'.sg',start:'top 79%',once:true}});
+  gsap.from('.pill',{y:18,opacity:0,duration:.6,stagger:.1,ease:'power2.out',scrollTrigger:{trigger:'.pills',start:'top 81%',once:true}});
+  gsap.from('.cr',{y:12,opacity:0,duration:.5,stagger:.07,ease:'power2.out',scrollTrigger:{trigger:'.crs',start:'top 83%',once:true}});
+  gsap.from('.stat',{y:20,opacity:0,duration:.65,stagger:.12,ease:'power2.out',scrollTrigger:{trigger:'.stats-grid',start:'top 79%',once:true}});
+  gsap.from('.hstep',{y:20,opacity:0,duration:.65,stagger:.1,ease:'power2.out',scrollTrigger:{trigger:'.how-steps',start:'top 79%',once:true}});
+  gsap.from('.team-card',{y:20,opacity:0,duration:.6,stagger:.08,ease:'power2.out',scrollTrigger:{trigger:'.team-grid',start:'top 79%',once:true}});
+  gsap.from('.net-item',{y:14,opacity:0,duration:.5,stagger:.07,ease:'power2.out',scrollTrigger:{trigger:'.net-list',start:'top 83%',once:true}});
+}
+
+/* ══ MAGNETIC ══ */
+function initMagnetic(){
+  var btn=document.getElementById('fsub');if(!btn)return;
+  btn.addEventListener('mousemove',function(e){var r=this.getBoundingClientRect();gsap.to(this,{x:(e.clientX-r.left-r.width/2)*.16,y:(e.clientY-r.top-r.height/2)*.16,duration:.35,ease:'power2.out'});});
+  btn.addEventListener('mouseleave',function(){gsap.to(this,{x:0,y:0,duration:.55,ease:'elastic.out(1,.4)'});});
+}
+
+/* ══ SOUND ══ */
+function initSound(){
+  var AC=null,master=null,soundOn=false,brandPlayed=false;
+  function boot(){if(AC)return true;try{AC=new(window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=.75;master.connect(AC.destination);return true;}catch(e){return false;}}
+  function env(g,p,a,d){var n=AC.currentTime;g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(p,n+a);g.gain.exponentialRampToValueAtTime(.0001,n+a+d);}
+  function click(vol){if(!AC)return;vol=vol||.055;var len=Math.floor(AC.sampleRate*.038),buf=AC.createBuffer(1,len,AC.sampleRate),dta=buf.getChannelData(0);for(var i=0;i<len;i++)dta[i]=(Math.random()*2-1)*Math.pow(1-i/len,3);var src=AC.createBufferSource();src.buffer=buf;var bp=AC.createBiquadFilter();bp.type='bandpass';bp.frequency.value=2400;bp.Q.value=1.4;var g1=AC.createGain();g1.gain.setValueAtTime(vol,AC.currentTime);g1.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+.04);src.connect(bp);bp.connect(g1);g1.connect(master);src.start();src.stop(AC.currentTime+.05);var o=AC.createOscillator(),g2=AC.createGain();o.type='sine';o.frequency.setValueAtTime(160,AC.currentTime);o.frequency.exponentialRampToValueAtTime(55,AC.currentTime+.05);env(g2,vol*.35,.003,.06);o.connect(g2);g2.connect(master);o.start();o.stop(AC.currentTime+.07);}
+  function hover(){if(!AC||!soundOn)return;var len=Math.floor(AC.sampleRate*.028),buf=AC.createBuffer(1,len,AC.sampleRate),dta=buf.getChannelData(0);for(var i=0;i<len;i++)dta[i]=(Math.random()*2-1)*Math.exp(-i/len*12);var src=AC.createBufferSource();src.buffer=buf;var hp=AC.createBiquadFilter();hp.type='highpass';hp.frequency.value=4000;var g=AC.createGain();g.gain.setValueAtTime(.008,AC.currentTime);g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+.03);src.connect(hp);hp.connect(g);g.connect(master);src.start();src.stop(AC.currentTime+.03);}
+  function success(){if(!AC)return;[440,554].forEach(function(f,i){setTimeout(function(){var o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(0,AC.currentTime);g.gain.linearRampToValueAtTime(.022,AC.currentTime+.015);g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+.9);o.connect(g);g.connect(master);o.start();o.stop(AC.currentTime+1);},i*130);});}
+  function brandChime(){if(!AC||brandPlayed)return;brandPlayed=true;[349.2,440,523.3].forEach(function(f,i){setTimeout(function(){var o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,AC.currentTime);g.gain.linearRampToValueAtTime(.018,AC.currentTime+.02);g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+1.0);o.connect(g);g.connect(master);o.start();o.stop(AC.currentTime+1.1);},i*160);});}
+  function tick(){if(!AC)return;var o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.value=880;env(g,.012,.004,.035);o.connect(g);g.connect(master);o.start();o.stop(AC.currentTime+.05);}
+  var sBtn=document.getElementById('ui-s');
+  if(sBtn)sBtn.addEventListener('click',function(){if(!boot())return;soundOn=!soundOn;sBtn.classList.toggle('active',soundOn);tick();});
+  document.querySelectorAll('#nav a').forEach(function(a){a.addEventListener('click',function(){if(boot())click(.05);});a.addEventListener('mouseenter',hover);});
+  document.querySelectorAll('input,textarea').forEach(function(el){el.addEventListener('focus',function(){if(boot()&&soundOn)click(.03);});});
+  document.querySelectorAll('.sv,.pill,.stat,.hstep,.team-card').forEach(function(el){el.addEventListener('mouseenter',hover);});
+  window._snd={success:success,brandChime:brandChime,tick:tick,isOn:function(){return soundOn;}};
+}
+
+/* ══ FORM ══ */
+function initForm(){
+  var form=document.getElementById('cf'),ok=document.getElementById('fok');
+  var nameEl=document.getElementById('f-name'),emailEl=document.getElementById('f-email');
+  var errName=document.getElementById('err-name'),errEmail=document.getElementById('err-email');
+  if(!form)return;
+  function clearErr(el,msg){if(el)el.classList.remove('err');if(msg)msg.classList.remove('show');}
+  if(nameEl)nameEl.addEventListener('input',function(){clearErr(nameEl,errName);});
+  if(emailEl)emailEl.addEventListener('input',function(){clearErr(emailEl,errEmail);});
+  form.addEventListener('submit',function(e){
+    e.preventDefault();
+    var valid=true,emailRe=/^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if(nameEl&&!nameEl.value.trim()){nameEl.classList.add('err');if(errName)errName.classList.add('show');valid=false;}
+    if(emailEl&&!emailRe.test(emailEl.value.trim())){emailEl.classList.add('err');if(errEmail)errEmail.classList.add('show');valid=false;}
+    if(!valid)return;
+    if(window._snd)window._snd.success();
+    stubGSAP();
+    gsap.to(form,{opacity:0,y:-12,duration:.45,ease:'power2.in',onComplete:function(){
+      form.style.display='none';
+      if(ok){ok.style.display='block';gsap.fromTo(ok,{opacity:0,y:12},{opacity:1,y:0,duration:.5,ease:'power2.out'});}
+    }});
+  });
+}
+
+})();
+</script>
+</body>
+</html>
